@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>滚动小幽灵 · Scroll Ghost</title>
+<meta name="description" content="一只陪你滚动逛页面的小幽灵：躲卡片探头、眼睛跟鼠标、戳它会害羞，还有可爱 / 暗黑 / 天使三套皮肤。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --ink:#3b3355; --muted:#7a7299; --card:#ffffffcc; --accent:#8b6fd8; --accent2:#ff9ec4;
+    --bg:linear-gradient(180deg,#e6defc 0%,#f6e3f0 45%,#fdeedd 100%);
+  }
+  body[data-skin="angel"]{--ink:#5a4a2a;--muted:#a08c5f;--card:#fffdf4d9;--accent:#d9a441;--accent2:#f2c96b;
+    --bg:linear-gradient(180deg,#fdf6e0 0%,#fff9ec 50%,#fdeeda 100%)}
+  body[data-skin="dark"]{--ink:#e8e2d9;--muted:#9a8f85;--card:#16141bd9;--accent:#e63b2e;--accent2:#ff6b4a;
+    --bg:#0c0b10}
+  body.night{--ink:#ece8ff;--muted:#a79fd0;--card:#221d3dcc;--bg:linear-gradient(180deg,#141033 0%,#1d1847 55%,#2a1e52 100%)}
+  body.night[data-skin="angel"]{--ink:#f5ecd7;--muted:#c4b28a;--card:#2a2417cc;--bg:linear-gradient(180deg,#191410 0%,#241c10 60%,#2e2110 100%)}
+  html{scroll-behavior:smooth}
+  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:hidden;transition:background .6s,color .6s}
+  body[data-skin="dark"]{background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:44px 44px;font-family:ui-monospace,"Cascadia Code",Consolas,"PingFang SC",monospace}
+  .stars{position:fixed;inset:0;pointer-events:none;opacity:.55;z-index:0}
+  .stars i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff;animation:tw 2.6s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+  #progress{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:60;border-radius:0 4px 4px 0}
+  .toolbar{position:fixed;top:14px;left:14px;z-index:60;display:flex;gap:8px;flex-wrap:wrap}
+  .toolbar button{border:1px solid #00000014;background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer;font-size:13px;backdrop-filter:blur(8px);transition:all .25s}
+  .toolbar button:hover{transform:translateY(-1px)}
+  .toolbar button.on{background:var(--accent);color:#fff;border-color:transparent}
+  #dots{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:60;display:flex;flex-direction:column;gap:12px}
+  #dots button{width:11px;height:11px;border-radius:50%;border:2px solid var(--accent);background:transparent;cursor:pointer;padding:0;transition:all .3s}
+  #dots button.on{background:var(--accent);transform:scale(1.35)}
+  section{min-height:100vh;display:flex;align-items:center;position:relative;z-index:1;padding:90px 8vw}
+  .card{background:var(--card);border-radius:26px;padding:38px 40px;max-width:520px;box-shadow:0 18px 50px #3b33551f;backdrop-filter:blur(10px);position:relative;z-index:10}
+  body[data-skin="dark"] .card{border:1px solid #e63b2e44;border-radius:10px;box-shadow:0 0 0 1px #000,0 18px 50px #000a}
+  .tag{display:inline-block;font-size:12px;letter-spacing:.18em;color:var(--accent);border:1px solid currentColor;padding:4px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(38px,7vw,68px);line-height:1.12;margin-bottom:16px}
+  h2{font-size:clamp(26px,4vw,38px);margin-bottom:12px}
+  p{color:var(--muted);line-height:1.85;font-size:16px}
+  .hint{margin-top:22px;font-size:13px;color:var(--muted)}
+  .right{justify-content:flex-end}.center{justify-content:center;text-align:center}
+  .center .card{max-width:640px}
+  footer{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;z-index:1;padding:60px 8vw}
+  footer h2{font-size:clamp(32px,6vw,56px)}
+  /* ghost */
+  #ghostWrap{position:fixed;left:0;top:0;width:128px;height:140px;z-index:20;pointer-events:none;will-change:transform}
+  #ghost{width:100%;height:100%;pointer-events:auto;cursor:pointer;animation:floaty 3.2s ease-in-out infinite;filter:drop-shadow(0 14px 22px #3b335533)}
+  body.night #ghost,body[data-skin="dark"] #ghost{filter:drop-shadow(0 0 22px #b9a7ff88)}
+  body[data-skin="angel"] #ghost{filter:drop-shadow(0 10px 26px #f2c96b99)}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-11px) rotate(1.5deg)}}
+  #ghost.shy{animation:jump .55s ease}
+  @keyframes jump{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-34px) scale(.94,1.06)}65%{transform:translateY(2px) scale(1.07,.92)}100%{transform:translateY(0) scale(1)}}
+  .g-body{fill:#fff;stroke:#e7defa;stroke-width:2}
+  body[data-skin="dark"] .g-body{fill:#1d1a24;stroke:#e63b2e;stroke-width:2.5}
+  body[data-skin="angel"] .g-body{fill:#fffdf6;stroke:#f0d492;stroke-width:2}
+  .g-eye{fill:#2e2a3d}
+  body[data-skin="dark"] .g-eye{fill:#ff4a38;filter:drop-shadow(0 0 5px #ff4a38)}
+  body[data-skin="angel"] .g-eye{fill:#6b5320}
+  .g-cheek{fill:#ffb3cd;opacity:.85;transition:opacity .3s}
+  body[data-skin="angel"] .g-cheek{fill:#ffd9a0}
+  #ghost.shy .g-cheek{opacity:1}
+  .g-mouth{fill:none;stroke:#2e2a3d;stroke-width:2.6;stroke-linecap:round}
+  body[data-skin="dark"] .g-mouth{stroke:#e8e2d9}
+  body[data-skin="angel"] .g-mouth{stroke:#8a6d2f}
+  .only-cute,.only-dark,.only-angel{display:none}
+  body[data-skin="cute"] .only-cute{display:block}
+  body[data-skin="dark"] .only-dark{display:block}
+  body[data-skin="angel"] .only-angel{display:block}
+  body[data-skin="dark"] .g-cheek{display:none}
+  #bubble{position:fixed;z-index:61;background:var(--card);color:var(--ink);border-radius:16px;padding:9px 15px;font-size:14px;box-shadow:0 10px 30px #0002;opacity:0;transform:translate(-50%,6px) scale(.9);transition:all .28s;pointer-events:none;white-space:nowrap;backdrop-filter:blur(8px)}
+  #bubble.show{opacity:1;transform:translate(-50%,0) scale(1)}
+  #pokeCount{position:fixed;left:16px;bottom:16px;z-index:60;font-size:13px;color:var(--muted);background:var(--card);padding:6px 13px;border-radius:999px;backdrop-filter:blur(8px)}
+  @media(max-width:640px){#ghostWrap{width:92px;height:102px}.card{padding:28px 24px}section{padding:80px 6vw}}
+</style>
+</head>
+<body data-skin="cute">
+<div id="progress"></div>
+<div class="stars" id="stars"></div>
+<div class="toolbar">
+  <button data-skin-btn="cute" class="on">可爱版</button>
+  <button data-skin-btn="dark">暗黑版</button>
+  <button data-skin-btn="angel">天使版</button>
+  <button id="nightBtn">夜里模式</button>
+</div>
+<nav id="dots"></nav>
+
+<section data-station>
+  <div>
+    <span class="tag">滚动陪逛 · MrX 的小玩意</span>
+    <h1>滚动小幽灵</h1>
+    <p>往下滚，它会陪你逛完这一页。躲在卡片后面探头、飘到空地上发呆、最后坐在页脚上。眼睛会跟着你的鼠标转，戳它一下试试。</p>
+    <p class="hint">左上角可以换皮肤：可爱 / 暗黑 / 天使。</p>
+  </div>
+</section>
+
+<section data-station>
+  <div class="card">
+    <span class="tag">第一站</span>
+    <h2>它躲起来了</h2>
+    <p>滚到这里的时候，它会藏到卡片后面，只探出半个脑袋偷看你。别假装没看见，它都看见你看见它了。</p>
+  </div>
+</section>
+
+<section data-station class="right">
+  <div class="card">
+    <span class="tag">第二站</span>
+    <h2>飘去空地发呆</h2>
+    <p>这一站它飘到页面另一边的空地上，停下来就不动了，只有裙边轻轻晃。发呆也是正经事。</p>
+  </div>
+</section>
+
+<section data-station>
+  <div class="card">
+    <span class="tag">第三站</span>
+    <h2>歪着头看你</h2>
+    <p>从卡片另一边探出来的时候，它会把头歪成一个问号。移动鼠标，它的眼睛会一直跟着你。</p>
+  </div>
+</section>
+
+<section data-station class="right">
+  <div class="card">
+    <span class="tag">第四站</span>
+    <h2>坐在卡片角上</h2>
+    <p>逛累了就坐一会儿。戳它会害羞，戳多了它会记数，左下角有计数，别欺负它太多次。</p>
+  </div>
+</section>
+
+<footer data-station>
+  <h2>逛完了</h2>
+  <p>它坐在标题上面陪你收尾。换套皮肤再滚一遍，暗黑版和天使版的台词都不一样。</p>
+  <p class="hint">Scroll Ghost · MrX 的小玩意</p>
+</footer>
+
+<div id="ghostWrap">
+  <svg id="ghost" viewBox="0 0 128 140" aria-label="小幽灵">
+    <!-- angel wings -->
+    <g class="only-angel">
+      <path d="M26 78 Q2 66 6 44 Q20 52 24 40 Q30 58 34 66 Z" fill="#fff" stroke="#f0d492" stroke-width="2"/>
+      <path d="M102 78 Q126 66 122 44 Q108 52 104 40 Q98 58 94 66 Z" fill="#fff" stroke="#f0d492" stroke-width="2"/>
+    </g>
+    <!-- body -->
+    <path class="g-body" d="M64 14 C38 14 24 36 24 62 L24 118 L36 106 L47 118 L58 106 L70 118 L81 106 L92 118 L104 106 L104 62 C104 36 90 14 64 14 Z"/>
+    <!-- angel halo -->
+    <g class="only-angel">
+      <ellipse cx="64" cy="8" rx="20" ry="6" fill="none" stroke="#f2c96b" stroke-width="4"/>
+    </g>
+    <!-- dark horns + crack -->
+    <g class="only-dark">
+      <path d="M36 22 Q28 6 38 2 Q42 12 46 18 Z" fill="#e63b2e"/>
+      <path d="M92 22 Q100 6 90 2 Q86 12 82 18 Z" fill="#e63b2e"/>
+      <path d="M64 18 L59 30 L66 36 L60 46" fill="none" stroke="#e63b2e" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <!-- cute star hairpin -->
+    <g class="only-cute">
+      <path d="M92 26 l3.2 6.6 7.3 1 -5.3 5.1 1.3 7.2 -6.5-3.4 -6.5 3.4 1.3-7.2 -5.3-5.1 7.3-1 Z" fill="#ffd166" stroke="#f0b429" stroke-width="1.4"/>
+    </g>
+    <ellipse class="g-cheek" cx="42" cy="74" rx="8" ry="5"/>
+    <ellipse class="g-cheek" cx="86" cy="74" rx="8" ry="5"/>
+    <g id="eyes">
+      <circle class="g-eye pupil" cx="50" cy="62" r="5"/>
+      <circle class="g-eye pupil" cx="78" cy="62" r="5"/>
+    </g>
+    <path class="g-mouth" d="M58 76 Q64 81 70 76"/>
+  </svg>
+</div>
+<div id="bubble"></div>
+<div id="pokeCount">戳了它 0 次</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+// stars
+const stars=$('#stars');
+for(let i=0;i<70;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'vw';s.style.top=Math.random()*100+'vh';s.style.animationDelay=(Math.random()*2.6)+'s';stars.appendChild(s);}
+// stations + dots
+const sections=$$('[data-station]'), dots=$('#dots');
+sections.forEach((sec,i)=>{const b=document.createElement('button');b.title='第 '+(i+1)+' 站';b.onclick=()=>sec.scrollIntoView({behavior:'smooth'});dots.appendChild(b);});
+const dotBtns=$$('#dots button');
+// ghost route keyframes: x/y in vw/vh (top-left of ghost), rot deg
+const route=[
+  {x:62,y:26,r:0},{x:34,y:30,r:-6},{x:8,y:34,r:4},{x:38,y:26,r:10},{x:56,y:20,r:-3},{x:44,y:14,r:0}
+];
+const wrap=$('#ghostWrap');
+function lerp(a,b,t){return a+(b-a)*t}
+function place(){
+  const max=document.documentElement.scrollHeight-innerHeight;
+  const p=max>0?scrollY/max:0;
+  $('#progress').style.width=(p*100)+'%';
+  const seg=Math.min(route.length-2,Math.floor(p*(route.length-1)));
+  const t=p*(route.length-1)-seg, A=route[seg], B=route[seg+1];
+  const mobile=innerWidth<640;
+  let x=lerp(A.x,B.x,t), y=lerp(A.y,B.y,t), r=lerp(A.r,B.r,t);
+  if(mobile) x=Math.min(72,Math.max(2,x));
+  wrap.style.transform=`translate(${x}vw,${y}vh) rotate(${r}deg)`;
+  const cur=Math.round(p*(sections.length-1));
+  dotBtns.forEach((d,i)=>d.classList.toggle('on',i===cur));
+  moveBubble();
+}
+addEventListener('scroll',place,{passive:true}); addEventListener('resize',place);
+// eyes follow pointer
+const pupils=$$('.pupil');
+addEventListener('pointermove',e=>{
+  const r=wrap.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+  const dx=e.clientX-cx, dy=e.clientY-cy, d=Math.hypot(dx,dy)||1, m=Math.min(3.2,d/60);
+  pupils.forEach(p=>p.setAttribute('transform',`translate(${dx/d*m},${dy/d*m})`));
+});
+// skins + lines
+const lines={
+  cute:["你戳我，我就害羞。","别戳啦，痒。","嘿嘿，被你发现了。","陪你滚到最后哦。","再戳我就躲起来。"],
+  dark:["哼。","别戳。","……看什么。","滚你的，我跟着。","再戳试试。"],
+  angel:["没关系，慢慢来。","我陪着你呢。","今天也辛苦啦。","戳一下也没关系哦。","愿你今晚睡个好觉。"]
+};
+let skin='cute', pokes=0, bubbleTimer;
+$$('[data-skin-btn]').forEach(b=>b.onclick=()=>{
+  skin=b.dataset.skinBtn; document.body.dataset.skin=skin;
+  $$('[data-skin-btn]').forEach(x=>x.classList.toggle('on',x===b));
+  say(lines[skin][0]);
+});
+$('#nightBtn').onclick=e=>{document.body.classList.toggle('night');e.target.classList.toggle('on');};
+const bubble=$('#bubble');
+function moveBubble(){
+  const r=wrap.getBoundingClientRect();
+  bubble.style.left=(r.left+r.width/2)+'px'; bubble.style.top=(r.top-44)+'px';
+}
+function say(text){
+  bubble.textContent=text; moveBubble(); bubble.classList.add('show');
+  clearTimeout(bubbleTimer); bubbleTimer=setTimeout(()=>bubble.classList.remove('show'),1900);
+}
+const ghost=$('#ghost'), eyes=$('#eyes');
+ghost.addEventListener('click',()=>{
+  pokes++; $('#pokeCount').textContent='戳了它 '+pokes+' 次';
+  ghost.classList.remove('shy'); void ghost.offsetWidth; ghost.classList.add('shy');
+  eyes.style.transform='scaleY(.15)'; eyes.style.transformOrigin='64px 62px';
+  setTimeout(()=>eyes.style.transform='',520);
+  say(lines[skin][Math.floor(Math.random()*lines[skin].length)]);
+});
+place();
+</script>
+</body>
+</html>
