@@ -908,7 +908,8 @@ document.querySelectorAll('.ghost').forEach(g=>{
    if(Math.abs(x-g.getBoundingClientRect().left)+Math.abs(y-g.getBoundingClientRect().top)>4)moved=true;
    if(moved){
      g.classList.add('dragging');
-     g.style.position='fixed';
+     if(g.parentElement!==document.body)document.body.appendChild(g);
+     g.style.position='fixed';g.style.zIndex=96;
      g.style.left=Math.max(0,Math.min(innerWidth-g.offsetWidth,x))+'px';
      g.style.top=Math.max(0,Math.min(innerHeight-g.offsetHeight,y))+'px';
      g.style.right='auto';g.style.bottom='auto';
