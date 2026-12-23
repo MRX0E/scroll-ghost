@@ -1,264 +1,847 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-skin="cute">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
 <title>滚动小幽灵 · Scroll Ghost</title>
-<meta name="description" content="一只陪你滚动逛页面的小幽灵：躲卡片探头、眼睛跟鼠标、戳它会害羞，还有可爱 / 暗黑 / 天使三套皮肤。">
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
   :root{
-    --ink:#3b3355; --muted:#7a7299; --card:#ffffffcc; --accent:#8b6fd8; --accent2:#ff9ec4;
-    --bg:linear-gradient(180deg,#e6defc 0%,#f6e3f0 45%,#fdeedd 100%);
+    --ink:#2a2145; --muted:#6f6690; --accent:#7c5dfa; --accent-ink:#fff;
+    --pink:#ff8fb3; --card:rgba(255,255,255,.68); --card-border:rgba(124,93,250,.20);
+    --chip:rgba(124,93,250,.10); --ghost-a:#ffffff; --ghost-b:#e3dbff;
+    --ghost-stroke:#8b6ff0; --bubble:#ffffff; --bubble-ink:#2a2145;
+    --shadow:0 24px 60px rgba(93,64,180,.16);
+    --sky-light:1; --sky-dark:0; --star-o:.35;
   }
-  body[data-skin="angel"]{--ink:#5a4a2a;--muted:#a08c5f;--card:#fffdf4d9;--accent:#d9a441;--accent2:#f2c96b;
-    --bg:linear-gradient(180deg,#fdf6e0 0%,#fff9ec 50%,#fdeeda 100%)}
-  body[data-skin="dark"]{--ink:#e8e2d9;--muted:#9a8f85;--card:#16141bd9;--accent:#e63b2e;--accent2:#ff6b4a;
-    --bg:#0c0b10}
-  body.night{--ink:#ece8ff;--muted:#a79fd0;--card:#221d3dcc;--bg:linear-gradient(180deg,#141033 0%,#1d1847 55%,#2a1e52 100%)}
-  body.night[data-skin="angel"]{--ink:#f5ecd7;--muted:#c4b28a;--card:#2a2417cc;--bg:linear-gradient(180deg,#191410 0%,#241c10 60%,#2e2110 100%)}
+  html[data-theme="dark"]{
+    --ink:#f2efff; --muted:#b9b3dd; --accent:#a78bfa;
+    --card:rgba(30,25,64,.72); --card-border:rgba(167,139,250,.32);
+    --chip:rgba(167,139,250,.16); --ghost-a:#fdfbff; --ghost-b:#b9a8f5;
+    --ghost-stroke:#a78bfa; --bubble:#2c2560; --bubble-ink:#f2efff;
+    --shadow:0 24px 60px rgba(0,0,0,.45);
+    --sky-light:0; --sky-dark:1; --star-o:1;
+  }
+  *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:hidden;transition:background .6s,color .6s}
-  body[data-skin="dark"]{background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:44px 44px;font-family:ui-monospace,"Cascadia Code",Consolas,"PingFang SC",monospace}
-  .stars{position:fixed;inset:0;pointer-events:none;opacity:.55;z-index:0}
-  .stars i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff;animation:tw 2.6s ease-in-out infinite}
-  @keyframes tw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
-  #progress{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:60;border-radius:0 4px 4px 0}
-  .toolbar{position:fixed;top:14px;left:14px;z-index:60;display:flex;gap:8px;flex-wrap:wrap}
-  .toolbar button{border:1px solid #00000014;background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer;font-size:13px;backdrop-filter:blur(8px);transition:all .25s}
-  .toolbar button:hover{transform:translateY(-1px)}
-  .toolbar button.on{background:var(--accent);color:#fff;border-color:transparent}
-  #dots{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:60;display:flex;flex-direction:column;gap:12px}
-  #dots button{width:11px;height:11px;border-radius:50%;border:2px solid var(--accent);background:transparent;cursor:pointer;padding:0;transition:all .3s}
-  #dots button.on{background:var(--accent);transform:scale(1.35)}
-  section{min-height:100vh;display:flex;align-items:center;position:relative;z-index:1;padding:90px 8vw}
-  .card{background:var(--card);border-radius:26px;padding:38px 40px;max-width:520px;box-shadow:0 18px 50px #3b33551f;backdrop-filter:blur(10px);position:relative;z-index:10}
-  body[data-skin="dark"] .card{border:1px solid #e63b2e44;border-radius:10px;box-shadow:0 0 0 1px #000,0 18px 50px #000a}
-  .tag{display:inline-block;font-size:12px;letter-spacing:.18em;color:var(--accent);border:1px solid currentColor;padding:4px 12px;border-radius:999px;margin-bottom:18px}
-  h1{font-size:clamp(38px,7vw,68px);line-height:1.12;margin-bottom:16px}
-  h2{font-size:clamp(26px,4vw,38px);margin-bottom:12px}
-  p{color:var(--muted);line-height:1.85;font-size:16px}
-  .hint{margin-top:22px;font-size:13px;color:var(--muted)}
-  .right{justify-content:flex-end}.center{justify-content:center;text-align:center}
-  .center .card{max-width:640px}
-  footer{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;z-index:1;padding:60px 8vw}
-  footer h2{font-size:clamp(32px,6vw,56px)}
-  /* ghost */
-  #ghostWrap{position:fixed;left:0;top:0;width:128px;height:140px;z-index:20;pointer-events:none;will-change:transform}
-  #ghost{width:100%;height:100%;pointer-events:auto;cursor:pointer;animation:floaty 3.2s ease-in-out infinite;filter:drop-shadow(0 14px 22px #3b335533)}
-  body.night #ghost,body[data-skin="dark"] #ghost{filter:drop-shadow(0 0 22px #b9a7ff88)}
-  body[data-skin="angel"] #ghost{filter:drop-shadow(0 10px 26px #f2c96b99)}
-  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-11px) rotate(1.5deg)}}
-  #ghost.shy{animation:jump .55s ease}
-  @keyframes jump{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-34px) scale(.94,1.06)}65%{transform:translateY(2px) scale(1.07,.92)}100%{transform:translateY(0) scale(1)}}
-  .g-body{fill:#fff;stroke:#e7defa;stroke-width:2}
-  body[data-skin="dark"] .g-body{fill:#1d1a24;stroke:#e63b2e;stroke-width:2.5}
-  body[data-skin="angel"] .g-body{fill:#fffdf6;stroke:#f0d492;stroke-width:2}
-  .g-eye{fill:#2e2a3d}
-  body[data-skin="dark"] .g-eye{fill:#ff4a38;filter:drop-shadow(0 0 5px #ff4a38)}
-  body[data-skin="angel"] .g-eye{fill:#6b5320}
-  .g-cheek{fill:#ffb3cd;opacity:.85;transition:opacity .3s}
-  body[data-skin="angel"] .g-cheek{fill:#ffd9a0}
-  #ghost.shy .g-cheek{opacity:1}
-  .g-mouth{fill:none;stroke:#2e2a3d;stroke-width:2.6;stroke-linecap:round}
-  body[data-skin="dark"] .g-mouth{stroke:#e8e2d9}
-  body[data-skin="angel"] .g-mouth{stroke:#8a6d2f}
-  .only-cute,.only-dark,.only-angel{display:none}
-  .wing-l{transform-origin:30px 70px;animation:flapL 1.6s ease-in-out infinite}
-  .wing-r{transform-origin:98px 70px;animation:flapR 1.6s ease-in-out infinite}
-  .wing-soft{animation-duration:2.4s}
-  @keyframes flapL{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-9deg)}}
-  @keyframes flapR{0%,100%{transform:rotate(0deg)}50%{transform:rotate(9deg)}}
-  body[data-skin="cute"] .only-cute{display:block}
-  body[data-skin="dark"] .only-dark{display:block}
-  body[data-skin="angel"] .only-angel{display:block}
-  body[data-skin="dark"] .g-cheek{display:none}
-  #bubble{position:fixed;z-index:61;background:var(--card);color:var(--ink);border-radius:16px;padding:9px 15px;font-size:14px;box-shadow:0 10px 30px #0002;opacity:0;transform:translate(-50%,6px) scale(.9);transition:all .28s;pointer-events:none;white-space:nowrap;backdrop-filter:blur(8px)}
-  #bubble.show{opacity:1;transform:translate(-50%,0) scale(1)}
-  #pokeCount{position:fixed;left:16px;bottom:16px;z-index:60;font-size:13px;color:var(--muted);background:var(--card);padding:6px 13px;border-radius:999px;backdrop-filter:blur(8px)}
-  @media(max-width:640px){#ghostWrap{width:92px;height:102px}.card{padding:28px 24px}section{padding:80px 6vw}}
+  body{
+    margin:0; color:var(--ink); overflow-x:clip;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    transition:color .5s ease;
+    background:linear-gradient(180deg,#dcd2ff 0%,#efe9ff 34%,#fdf3ec 68%,#ffe9d9 100%);
+  }
+  html[data-theme="dark"] body{
+    background:linear-gradient(180deg,#141033 0%,#1d1850 42%,#2a1f63 74%,#37256e 100%);
+  }
+  button{font:inherit; cursor:pointer; min-height:2.25rem}
+  ::selection{background:rgba(124,93,250,.28)}
+
+  /* ---------- sky ---------- */
+  .sky{position:fixed; inset:0; z-index:0; pointer-events:none}
+  .sky-light{
+    opacity:var(--sky-light); transition:opacity .7s ease;
+    background:
+      radial-gradient(60% 45% at 78% 8%, rgba(255,190,215,.55), transparent 70%),
+      radial-gradient(55% 50% at 12% 22%, rgba(190,170,255,.55), transparent 70%),
+      radial-gradient(70% 45% at 50% 108%, rgba(255,214,178,.85), transparent 70%),
+      linear-gradient(180deg,#dcd2ff 0%,#efe9ff 34%,#fdf3ec 68%,#ffe9d9 100%);
+  }
+  .sky-dark{
+    opacity:var(--sky-dark); transition:opacity .7s ease;
+    background:
+      radial-gradient(55% 42% at 80% 6%, rgba(124,93,250,.38), transparent 70%),
+      radial-gradient(50% 45% at 10% 30%, rgba(64,52,160,.5), transparent 70%),
+      radial-gradient(65% 40% at 50% 110%, rgba(255,143,179,.20), transparent 70%),
+      linear-gradient(180deg,#141033 0%,#1d1850 42%,#2a1f63 74%,#37256e 100%);
+  }
+  .stars{position:fixed; inset:0; z-index:0; pointer-events:none; opacity:var(--star-o); transition:opacity .7s ease}
+  .star{position:absolute; border-radius:50%; background:#fff; animation:twinkle 3s ease-in-out infinite}
+  .spark{position:absolute; color:#b79cff; animation:twinkle 4s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.25; transform:scale(.8)}50%{opacity:1; transform:scale(1.15)}}
+
+  /* ---------- chrome: progress, theme, dots ---------- */
+  .progress{position:fixed; top:0; left:0; right:0; height:4px; z-index:90; background:transparent}
+  .progress-bar{height:100%; transform-origin:0 50%; transform:scaleX(0);
+    background:linear-gradient(90deg,var(--accent),var(--pink),#ffb26b); border-radius:0 4px 4px 0}
+  .theme-btn{
+    position:fixed; top:14px; right:14px; z-index:90;
+    display:inline-flex; align-items:center; gap:7px;
+    padding:8px 16px; border-radius:999px; border:1px solid var(--card-border);
+    background:var(--card); color:var(--ink); backdrop-filter:blur(10px);
+    font-size:14px; font-weight:600; box-shadow:var(--shadow);
+    transition:transform .2s ease, background .5s ease, color .5s ease;
+  }
+  .theme-btn:hover{transform:translateY(-1px)}
+  .theme-btn svg{width:16px; height:16px; flex:none}
+  .dots{position:fixed; right:6px; top:50%; transform:translateY(-50%); z-index:90;
+    display:flex; flex-direction:column; gap:2px}
+  .dot{width:36px; height:36px; border:0; background:transparent; display:grid; place-items:center; position:relative}
+  .dot i{width:9px; height:9px; border-radius:50%; background:var(--muted); opacity:.45; transition:all .3s ease; display:block}
+  .dot.active i{background:var(--accent); opacity:1; transform:scale(1.45)}
+  .dot span{position:absolute; right:38px; top:50%; transform:translateY(-50%) translateX(4px);
+    background:var(--bubble); color:var(--bubble-ink); font-size:12px; font-weight:600;
+    padding:4px 10px; border-radius:999px; white-space:nowrap; opacity:0; pointer-events:none;
+    box-shadow:var(--shadow); transition:opacity .25s ease, transform .25s ease}
+  .dot:hover span,.dot.active span{opacity:1; transform:translateY(-50%) translateX(0)}
+  @media (max-width:820px){ .dot span{display:none} .dots{right:0} }
+
+  /* ---------- layout ---------- */
+  main{position:relative; z-index:2; pointer-events:none}
+  main button{pointer-events:auto}
+  .wrap{width:min(1120px,100% - 48px); margin-inline:auto}
+  section{min-height:108svh; display:flex; align-items:center; padding:72px 0}
+  .hero{min-height:100svh; text-align:center; padding-top:96px}
+  .pill{display:inline-block; padding:6px 16px; border-radius:999px; background:var(--chip);
+    color:var(--accent); font-size:14px; font-weight:700; letter-spacing:.06em; transition:background .5s ease}
+  h1{font-size:clamp(44px,8.5vw,92px); line-height:1.14; margin:26px 0 22px; font-weight:800; letter-spacing:.01em}
+  h1 .grad{background:linear-gradient(92deg,var(--accent),var(--pink) 70%,#ffb26b);
+    -webkit-background-clip:text; background-clip:text; color:transparent}
+  .lede{font-size:clamp(16px,2.4vw,20px); line-height:1.75; color:var(--muted);
+    max-width:620px; margin:0 auto; transition:color .5s ease}
+  .hero-actions{margin-top:36px; display:flex; gap:14px; justify-content:center; flex-wrap:wrap}
+  .btn{border:0; border-radius:999px; padding:14px 30px; font-size:16px; font-weight:700;
+    background:var(--accent); color:var(--accent-ink); box-shadow:0 14px 34px rgba(124,93,250,.38);
+    transition:transform .2s ease, box-shadow .2s ease}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.ghost-btn{background:var(--card); color:var(--ink); border:1px solid var(--card-border);
+    box-shadow:var(--shadow); backdrop-filter:blur(10px)}
+  .scroll-hint{margin-top:64px; color:var(--muted); font-size:14px; display:flex; flex-direction:column; align-items:center; gap:8px}
+  .scroll-hint .mouse{width:24px; height:38px; border:2px solid var(--muted); border-radius:14px; position:relative; opacity:.7}
+  .scroll-hint .mouse::after{content:""; position:absolute; left:50%; top:7px; width:4px; height:8px;
+    margin-left:-2px; border-radius:4px; background:var(--accent); animation:wheel 1.8s ease-in-out infinite}
+  @keyframes wheel{0%{transform:translateY(0); opacity:1}70%{transform:translateY(12px); opacity:0}100%{opacity:0}}
+
+  .card{width:min(580px,100%); background:var(--card); border:1px solid var(--card-border);
+    border-radius:28px; padding:clamp(28px,5vw,48px); box-shadow:var(--shadow);
+    backdrop-filter:blur(14px); pointer-events:auto;
+    transition:background .5s ease}
+  .card.right{margin-left:auto}
+  .station{font-size:13px; font-weight:800; letter-spacing:.14em; color:var(--accent)}
+  .card h2{font-size:clamp(28px,4.6vw,40px); margin:14px 0 14px; line-height:1.3; font-weight:800}
+  .card p{font-size:16.5px; line-height:1.85; color:var(--muted); margin:0; transition:color .5s ease}
+  .card p b{color:var(--ink)}
+  .chips{display:flex; flex-wrap:wrap; gap:10px; margin-top:26px}
+  .chip{padding:7px 15px; border-radius:999px; background:var(--chip); font-size:14px; font-weight:600; color:var(--ink)}
+  .route-svg{width:100%; height:auto; margin-top:30px; display:block}
+  .poke-row{margin-top:28px; display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+  .poke-count{color:var(--muted); font-size:15px}
+  .poke-count b{color:var(--accent); font-size:19px}
+
+  .footer{min-height:100svh; text-align:center; flex-direction:column; justify-content:center}
+  .footer h2{font-size:clamp(38px,7.5vw,76px); line-height:1.22; margin:0 0 20px; font-weight:800}
+  .footer .lede{margin-bottom:36px}
+  .fine{margin-top:72px; color:var(--muted); font-size:13.5px}
+
+  /* ---------- the ghost ---------- */
+  .ghost-layer{position:absolute; inset:0; z-index:1; pointer-events:none; overflow:visible}
+  body.ghost-front .ghost-layer{z-index:60}
+  .ghost{
+    position:absolute; left:0; top:0; width:132px; height:126px;
+    border:0; background:transparent; padding:0; pointer-events:auto;
+    -webkit-tap-highlight-color:transparent; will-change:transform;
+  }
+  .ghost:focus-visible{outline:3px solid var(--accent); outline-offset:6px; border-radius:40px}
+  .ghost-float{width:100%; height:100%; animation:floaty 3.2s ease-in-out infinite; transform-origin:50% 85%}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-1.6deg)}50%{transform:translateY(-11px) rotate(1.6deg)}}
+  .ghost svg{width:100%; height:100%; display:block; overflow:visible;
+    filter:drop-shadow(0 16px 22px rgba(93,64,180,.30))}
+  html[data-theme="dark"] .ghost svg{filter:drop-shadow(0 0 26px rgba(167,139,250,.55))}
+  .stop-a{stop-color:var(--ghost-a)} .stop-b{stop-color:var(--ghost-b)}
+  .ghost-body{fill:url(#ghostGrad); stroke:var(--ghost-stroke); stroke-width:5; stroke-linejoin:round}
+  .ghost-arm{fill:url(#ghostGrad); stroke:var(--ghost-stroke); stroke-width:5; stroke-linejoin:round}
+  .eye{fill:#2b2340; transform-box:fill-box; transform-origin:center; transition:transform .09s ease}
+  .eye-shine{fill:#fff}
+  .blush{fill:#ff9dbd; opacity:.55; transition:opacity .25s ease}
+  .mouth{fill:none; stroke:#2b2340; stroke-width:4.5; stroke-linecap:round}
+  .hairpin{fill:#ffb26b; stroke:#f08c3c; stroke-width:2; stroke-linejoin:round}
+  .ghost.blink .eye{transform:scaleY(.1)}
+  .ghost.shy .eye{transform:scaleY(.16)}
+  .ghost.shy .blush{opacity:1}
+  .ghost.boing .ghost-float{animation:boing .62s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes boing{
+    0%{transform:translateY(0) scale(1,1)}
+    30%{transform:translateY(-34px) scale(.94,1.08) rotate(-4deg)}
+    55%{transform:translateY(0) scale(1.1,.86)}
+    75%{transform:translateY(-12px) scale(.98,1.03)}
+    100%{transform:translateY(0) scale(1,1)}
+  }
+  .bubble{
+    position:absolute; bottom:104%; left:50%; z-index:2;
+    transform:translateX(var(--bubble-shift,-50%)) translateY(8px) scale(.8);
+    background:var(--bubble); color:var(--bubble-ink);
+    font-size:15px; font-weight:700; line-height:1.45; text-align:center;
+    padding:10px 16px; border-radius:18px; width:max-content; max-width:190px;
+    box-shadow:var(--shadow); opacity:0; pointer-events:none;
+    transition:opacity .25s ease, transform .3s cubic-bezier(.34,1.56,.64,1), background .5s ease;
+  }
+  .bubble::after{content:""; position:absolute; top:100%; left:50%; margin-left:-7px;
+    border:7px solid transparent; border-top-color:var(--bubble); border-bottom:0}
+  .bubble.show{opacity:1; transform:translateX(var(--bubble-shift,-50%)) translateY(0) scale(1)}
+  .burst{position:absolute; left:50%; top:42%; width:14px; height:14px; pointer-events:none; z-index:3}
+  .burst svg{width:100%; height:100%}
+
+  @media (max-width:820px){
+    .wrap{width:calc(100% - 66px); margin-left:20px; margin-right:auto}
+    section{padding:56px 0}
+    .ghost{width:94px; height:90px}
+    .bubble{font-size:14px; max-width:160px}
+    .theme-btn{top:10px; right:10px; padding:7px 13px; font-size:13px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .ghost-float,.star,.spark,.scroll-hint .mouse::after{animation:none}
+    .card{opacity:1; transform:none; transition:none}
+  }
+
+  /* ---------- skin switch ---------- */
+  .skin-switch{position:fixed; top:14px; left:14px; z-index:95; display:flex; padding:4px; gap:4px;
+    border-radius:999px; border:1px solid var(--card-border); background:var(--card);
+    backdrop-filter:blur(10px); box-shadow:var(--shadow)}
+  .skin-switch button{border:0; background:transparent; color:var(--muted); font-size:14px; font-weight:700;
+    padding:7px 16px; border-radius:999px; min-height:2.25rem; transition:all .25s ease}
+  .skin-switch button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+  .grid-bg{position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0; transition:opacity .7s ease;
+    background:
+      radial-gradient(52% 40% at 82% 4%, rgba(230,59,46,.20), transparent 70%),
+      radial-gradient(46% 42% at 8% 88%, rgba(230,59,46,.10), transparent 70%),
+      linear-gradient(rgba(245,240,234,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,240,234,.045) 1px, transparent 1px),
+      linear-gradient(180deg,#0b0a09 0%,#100d0c 46%,#161010 100%);
+    background-size:auto,auto,44px 44px,44px 44px,auto}
+  .dark-only,.angel-only{display:none}
+  .angel-bg{position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0; transition:opacity .7s ease;
+    background:
+      radial-gradient(42% 34% at 82% 6%, rgba(255,214,120,.85), transparent 70%),
+      radial-gradient(34% 16% at 14% 20%, rgba(255,255,255,.95), transparent 70%),
+      radial-gradient(40% 18% at 88% 34%, rgba(255,255,255,.9), transparent 70%),
+      radial-gradient(46% 20% at 10% 72%, rgba(255,255,255,.85), transparent 70%),
+      radial-gradient(52% 22% at 86% 88%, rgba(255,244,214,.95), transparent 70%),
+      linear-gradient(180deg,#a8d8f8 0%,#d8efff 36%,#fdf6e3 72%,#ffedd0 100%)}
+
+  /* ---------- dark skin: obsidian + vermilion ---------- */
+  html[data-skin="dark"]{
+    --ink:#f5f0ea; --muted:#a39a92; --accent:#e63b2e; --accent-ink:#fff5f2;
+    --pink:#ff6a4d; --card:rgba(18,15,14,.86); --card-border:rgba(230,59,46,.38);
+    --chip:rgba(230,59,46,.13); --ghost-a:#33292c; --ghost-b:#171214;
+    --ghost-stroke:#e63b2e; --bubble:#1a1412; --bubble-ink:#f5f0ea;
+    --shadow:0 24px 60px rgba(0,0,0,.6);
+    --sky-light:0; --sky-dark:0; --star-o:.5;
+  }
+  html[data-skin="dark"] body{background:#0b0a09;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+  html[data-skin="dark"] .grid-bg{opacity:1}
+  html[data-skin="dark"] .theme-btn{display:none}
+  html[data-skin="dark"] .star{background:#ffb3a6}
+  html[data-skin="dark"] .spark{color:#e63b2e}
+  html[data-skin="dark"] ::selection{background:rgba(230,59,46,.4)}
+  html[data-skin="dark"] .pill,html[data-skin="dark"] .station,
+  html[data-skin="dark"] .chip,html[data-skin="dark"] .skin-switch button,
+  html[data-skin="dark"] .bubble,html[data-skin="dark"] .fine,
+  html[data-skin="dark"] .scroll-hint{
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,"PingFang SC",monospace}
+  html[data-skin="dark"] .pill{border:1px solid var(--card-border); border-radius:4px; letter-spacing:.18em}
+  html[data-skin="dark"] h1,html[data-skin="dark"] .footer h2{letter-spacing:.02em}
+  html[data-skin="dark"] h1 .grad{background:linear-gradient(92deg,#e63b2e,#ff6a4d 70%,#ffb26b);
+    -webkit-background-clip:text; background-clip:text}
+  html[data-skin="dark"] .card{border-radius:8px; backdrop-filter:blur(8px);
+    box-shadow:var(--shadow), inset 0 0 0 1px rgba(245,240,234,.04)}
+  html[data-skin="dark"] .station{letter-spacing:.22em}
+  html[data-skin="dark"] .station::before{content:"▸ "}
+  html[data-skin="dark"] .chip{border-radius:4px; border:1px solid rgba(230,59,46,.28)}
+  html[data-skin="dark"] .btn{border-radius:6px; box-shadow:0 14px 34px rgba(230,59,46,.35)}
+  html[data-skin="dark"] .btn.ghost-btn{border-radius:6px}
+  html[data-skin="dark"] .skin-switch{border-radius:8px}
+  html[data-skin="dark"] .skin-switch button{border-radius:5px}
+  html[data-skin="dark"] .bubble{border:1px solid var(--card-border); border-radius:6px}
+  html[data-skin="dark"] .bubble::after{border-top-color:#1a1412}
+  html[data-skin="dark"] .dot i{border-radius:2px}
+  html[data-skin="dark"] .route-svg path{stroke:#e63b2e}
+  /* ghost, dark skin */
+  html[data-skin="dark"] .dark-only{display:block}
+  html[data-skin="dark"] .blush,html[data-skin="dark"] .hairpin{display:none}
+  html[data-skin="dark"] .ghost svg{filter:drop-shadow(0 0 22px rgba(230,59,46,.5))}
+  html[data-skin="dark"] .ghost-body,html[data-skin="dark"] .ghost-arm{fill-opacity:.94}
+  html[data-skin="dark"] .eye{fill:#ff3b26; filter:drop-shadow(0 0 5px rgba(255,59,38,.95))}
+  html[data-skin="dark"] .eye-shine{fill:#ffd9d2}
+  html[data-skin="dark"] .mouth{stroke:#e8ddd6}
+  html[data-skin="dark"] .horn{fill:#241a1c; stroke:#e63b2e; stroke-width:4; stroke-linejoin:round}
+  html[data-skin="dark"] .crack{fill:none; stroke:#e63b2e; stroke-width:3; stroke-linecap:round; opacity:.85}
+  html[data-skin="dark"] .ghost.shy .eye{transform:scaleY(.3)}
+  @media (max-width:820px){ .skin-switch{top:10px; left:10px} .skin-switch button{padding:6px 12px; font-size:13px} }
+
+  /* ---------- angel skin: white + gold, halo & wings ---------- */
+  html[data-skin="angel"]{
+    --ink:#4a3a1c; --muted:#7d6a4a; --accent:#b4740a; --accent-ink:#fffdf5;
+    --pink:#ffb26b; --card:rgba(255,252,240,.80); --card-border:rgba(217,154,31,.40);
+    --chip:rgba(255,209,102,.28); --ghost-a:#ffffff; --ghost-b:#ffedb8;
+    --ghost-stroke:#e0a83c; --bubble:#fffdf5; --bubble-ink:#4a3a1c;
+    --shadow:0 24px 60px rgba(199,144,44,.22);
+    --sky-light:0; --sky-dark:0; --star-o:.55;
+  }
+  html[data-skin="angel"] body{background:linear-gradient(180deg,#a8d8f8 0%,#d8efff 36%,#fdf6e3 72%,#ffedd0 100%)}
+  html[data-skin="angel"] .angel-bg{opacity:1}
+  html[data-skin="angel"] .theme-btn{display:none}
+  html[data-skin="angel"] .star{background:#ffd98a}
+  html[data-skin="angel"] .spark{color:#e8b44a}
+  html[data-skin="angel"] ::selection{background:rgba(255,209,102,.55)}
+  html[data-skin="angel"] .pill{border:1px solid var(--card-border)}
+  html[data-skin="angel"] h1 .grad{background:linear-gradient(92deg,#d99a1f,#ffb26b 65%,#ff9e9e);
+    -webkit-background-clip:text; background-clip:text}
+  html[data-skin="angel"] .card{border-radius:34px}
+  html[data-skin="angel"] .btn{box-shadow:0 14px 34px rgba(217,154,31,.40)}
+  html[data-skin="angel"] .bubble{border:1px solid var(--card-border)}
+  html[data-skin="angel"] .route-svg path{stroke:#d99a1f}
+  /* ghost, angel skin */
+  html[data-skin="angel"] .angel-only{display:block}
+  html[data-skin="angel"] .hairpin{display:none}
+  html[data-skin="angel"] .ghost-float{animation-duration:3.8s}
+  html[data-skin="angel"] .ghost svg{filter:drop-shadow(0 0 24px rgba(255,209,102,.85)) drop-shadow(0 16px 22px rgba(199,144,44,.28))}
+  html[data-skin="angel"] .eye{fill:#4a3419}
+  html[data-skin="angel"] .mouth{stroke:#4a3419}
+  html[data-skin="angel"] .blush{fill:#ffb3a0; opacity:.85}
+  html[data-skin="angel"] .ghost.shy .blush{opacity:1}
+  /* angel feather wings: soft layered plumes, no membrane spikes */
+  .wing-shape{fill:#ffffff; stroke:#e8b44a; stroke-width:4.5; stroke-linejoin:round}
+  .wing-feather{fill:none; stroke:#f2d492; stroke-width:3.5; stroke-linecap:round}
+  .wing-plume{fill:#fffdf5; stroke:#e8b44a; stroke-width:3.5; stroke-linejoin:round}
+  html[data-skin="angel"] .wing{transform-box:view-box}
+  html[data-skin="angel"] .wing-left{transform-origin:42px 94px; animation:flap-l 2.3s ease-in-out infinite}
+  html[data-skin="angel"] .wing-right{transform-origin:158px 94px; animation:flap-r 2.3s ease-in-out infinite}
+  @keyframes flap-l{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-10deg)}}
+  @keyframes flap-r{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(10deg)}}
+  /* dark bat wings: dark membrane, finger bones, vermilion rim */
+  .bat-shape{fill:#241a1c; stroke:#e63b2e; stroke-width:4.5; stroke-linejoin:round}
+  .bat-bone{fill:none; stroke:#e63b2e; stroke-width:3; stroke-linecap:round; opacity:.75}
+  html[data-skin="dark"] .bat-wing{transform-box:view-box}
+  html[data-skin="dark"] .bat-left{transform-origin:40px 94px; animation:bat-flap-l 1.5s ease-in-out infinite}
+  html[data-skin="dark"] .bat-right{transform-origin:160px 94px; animation:bat-flap-r 1.5s ease-in-out infinite}
+  @keyframes bat-flap-l{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-13deg)}}
+  @keyframes bat-flap-r{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(13deg)}}
+  .halo-ring{fill:none; stroke:#f5c542; stroke-width:7}
+  .halo-glow{fill:none; stroke:rgba(255,224,150,.75); stroke-width:13}
+  html[data-skin="angel"] .halo{transform-box:fill-box; transform-origin:center;
+    animation:halo-bob 2.6s ease-in-out infinite}
+  @keyframes halo-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+  @media (max-width:820px){
+    .skin-switch button{padding:6px 10px; font-size:12.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html[data-skin="angel"] .wing-left,html[data-skin="angel"] .wing-right,
+    html[data-skin="angel"] .halo,
+    html[data-skin="dark"] .bat-left,html[data-skin="dark"] .bat-right{animation:none}
+  }
 </style>
 </head>
-<body data-skin="cute">
-<div id="progress"></div>
-<div class="stars" id="stars"></div>
-<div class="toolbar">
-  <button data-skin-btn="cute" class="on">可爱版</button>
-  <button data-skin-btn="dark">暗黑版</button>
-  <button data-skin-btn="angel">天使版</button>
-  <button id="nightBtn">夜里模式</button>
+<body>
+<div class="sky sky-light"></div>
+<div class="sky sky-dark"></div>
+<div class="grid-bg" aria-hidden="true"></div>
+<div class="angel-bg" aria-hidden="true"></div>
+<div class="stars" id="stars" aria-hidden="true"></div>
+
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<button class="theme-btn" id="themeBtn" type="button" aria-label="切换深浅色">
+  <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <span id="themeLabel">夜里逛</span>
+</button>
+
+<div class="skin-switch" role="group" aria-label="皮肤预览切换">
+  <button type="button" id="skinCute" aria-pressed="true">可爱版</button>
+  <button type="button" id="skinDark" aria-pressed="false">暗黑版</button>
+  <button type="button" id="skinAngel" aria-pressed="false">天使版</button>
 </div>
-<nav id="dots"></nav>
 
-<section data-station>
-  <div>
-    <span class="tag">滚动陪逛 · MrX 的小玩意</span>
-    <h1>滚动小幽灵</h1>
-    <p>往下滚，它会陪你逛完这一页。躲在卡片后面探头、飘到空地上发呆、最后坐在页脚上。眼睛会跟着你的鼠标转，戳它一下试试。</p>
-    <p class="hint">左上角可以换皮肤：可爱 / 暗黑 / 天使。</p>
-  </div>
-</section>
+<nav class="dots" id="dots" aria-label="陪逛站点"></nav>
 
-<section data-station>
-  <div class="card">
-    <span class="tag">第一站</span>
-    <h2>它躲起来了</h2>
-    <p>滚到这里的时候，它会藏到卡片后面，只探出半个脑袋偷看你。别假装没看见，它都看见你看见它了。</p>
-  </div>
-</section>
-
-<section data-station class="right">
-  <div class="card">
-    <span class="tag">第二站</span>
-    <h2>飘去空地发呆</h2>
-    <p>这一站它飘到页面另一边的空地上，停下来就不动了，只有裙边轻轻晃。发呆也是正经事。</p>
-  </div>
-</section>
-
-<section data-station>
-  <div class="card">
-    <span class="tag">第三站</span>
-    <h2>歪着头看你</h2>
-    <p>从卡片另一边探出来的时候，它会把头歪成一个问号。移动鼠标，它的眼睛会一直跟着你。</p>
-  </div>
-</section>
-
-<section data-station class="right">
-  <div class="card">
-    <span class="tag">第四站</span>
-    <h2>坐在卡片角上</h2>
-    <p>逛累了就坐一会儿。戳它会害羞，戳多了它会记数，左下角有计数，别欺负它太多次。</p>
-  </div>
-</section>
-
-<footer data-station>
-  <h2>逛完了</h2>
-  <p>它坐在标题上面陪你收尾。换套皮肤再滚一遍，暗黑版和天使版的台词都不一样。</p>
-  <p class="hint">Scroll Ghost · MrX 的小玩意</p>
-</footer>
-
-<div id="ghostWrap">
-  <svg id="ghost" viewBox="0 0 128 140" aria-label="小幽灵">
-    <!-- dark bat wings -->
-    <g class="only-dark">
-      <g class="wing-l">
-        <path d="M32 62 Q14 38 2 34 Q8 48 4 58 Q14 56 15 68 Q23 62 24 76 Q29 68 34 78 Z" fill="#241f2e" stroke="#e63b2e" stroke-width="2" stroke-linejoin="round"/>
-      </g>
-      <g class="wing-r">
-        <path d="M96 62 Q114 38 126 34 Q120 48 124 58 Q114 56 113 68 Q105 62 104 76 Q99 68 94 78 Z" fill="#241f2e" stroke="#e63b2e" stroke-width="2" stroke-linejoin="round"/>
-      </g>
-    </g>
-    <!-- angel feather wings -->
-    <g class="only-angel">
-      <g class="wing-l wing-soft" fill="#fff" stroke="#e8c877" stroke-width="1.8" stroke-linejoin="round">
-        <path d="M34 58 Q14 44 6 26 Q22 30 32 44 Q36 52 34 58 Z"/>
-        <path d="M34 70 Q12 62 4 46 Q20 46 31 56 Q36 63 34 70 Z"/>
-        <path d="M35 82 Q16 78 7 65 Q22 63 32 71 Q37 77 35 82 Z"/>
-        <path d="M36 92 Q22 92 14 82 Q26 79 34 84 Q38 88 36 92 Z"/>
-      </g>
-      <g class="wing-r wing-soft" fill="#fff" stroke="#e8c877" stroke-width="1.8" stroke-linejoin="round">
-        <path d="M94 58 Q114 44 122 26 Q106 30 96 44 Q92 52 94 58 Z"/>
-        <path d="M94 70 Q116 62 124 46 Q108 46 97 56 Q92 63 94 70 Z"/>
-        <path d="M93 82 Q112 78 121 65 Q106 63 96 71 Q91 77 93 82 Z"/>
-        <path d="M92 92 Q106 92 114 82 Q102 79 94 84 Q90 88 92 92 Z"/>
-      </g>
-    </g>
-    <!-- body -->
-    <path class="g-body" d="M64 14 C38 14 24 36 24 62 L24 118 L36 106 L47 118 L58 106 L70 118 L81 106 L92 118 L104 106 L104 62 C104 36 90 14 64 14 Z"/>
-    <!-- angel halo -->
-    <g class="only-angel">
-      <ellipse cx="64" cy="8" rx="20" ry="6" fill="none" stroke="#f2c96b" stroke-width="4"/>
-    </g>
-    <!-- dark horns + crack -->
-    <g class="only-dark">
-      <path d="M36 22 Q28 6 38 2 Q42 12 46 18 Z" fill="#e63b2e"/>
-      <path d="M92 22 Q100 6 90 2 Q86 12 82 18 Z" fill="#e63b2e"/>
-      <path d="M64 18 L59 30 L66 36 L60 46" fill="none" stroke="#e63b2e" stroke-width="2" stroke-linecap="round"/>
-    </g>
-    <!-- cute star hairpin -->
-    <g class="only-cute">
-      <path d="M92 26 l3.2 6.6 7.3 1 -5.3 5.1 1.3 7.2 -6.5-3.4 -6.5 3.4 1.3-7.2 -5.3-5.1 7.3-1 Z" fill="#ffd166" stroke="#f0b429" stroke-width="1.4"/>
-    </g>
-    <ellipse class="g-cheek" cx="42" cy="74" rx="8" ry="5"/>
-    <ellipse class="g-cheek" cx="86" cy="74" rx="8" ry="5"/>
-    <g id="eyes">
-      <circle class="g-eye pupil" cx="50" cy="62" r="5"/>
-      <circle class="g-eye pupil" cx="78" cy="62" r="5"/>
-    </g>
-    <path class="g-mouth" d="M58 76 Q64 81 70 76"/>
-  </svg>
+<!-- ghost layer: sits between sky and cards, JS lifts it in front when needed -->
+<div class="ghost-layer" aria-hidden="false">
+  <button class="ghost" id="ghost" type="button" aria-label="小幽灵，点它一下">
+    <span class="bubble" id="bubble" role="status"></span>
+    <div class="ghost-float">
+      <svg viewBox="0 0 200 192" aria-hidden="true">
+        <defs>
+          <linearGradient id="ghostGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop class="stop-a" offset="0"/><stop class="stop-b" offset="1"/>
+          </linearGradient>
+        </defs>
+        <!-- dark skin: bat membrane wings -->
+        <g class="bat-wing bat-left dark-only">
+          <path class="bat-shape" d="M42 80 C18 62 -8 54 -34 58 C-28 66 -27 72 -30 80 C-20 80 -14 86 -16 96 C-6 94 0 100 0 110 C10 106 18 112 20 122 C28 114 36 106 42 98 Z"/>
+          <path class="bat-bone" d="M40 88 C16 74 -10 64 -31 60"/>
+          <path class="bat-bone" d="M40 92 C22 88 2 86 -14 94"/>
+          <path class="bat-bone" d="M40 96 C28 98 12 104 2 108"/>
+          <path class="bat-bone" d="M40 100 C34 106 26 114 21 120"/>
+        </g>
+        <g class="bat-wing bat-right dark-only">
+          <path class="bat-shape" d="M158 80 C182 62 208 54 234 58 C228 66 227 72 230 80 C220 80 214 86 216 96 C206 94 200 100 200 110 C190 106 182 112 180 122 C172 114 164 106 158 98 Z"/>
+          <path class="bat-bone" d="M160 88 C184 74 210 64 231 60"/>
+          <path class="bat-bone" d="M160 92 C178 88 198 86 214 94"/>
+          <path class="bat-bone" d="M160 96 C172 98 188 104 198 108"/>
+          <path class="bat-bone" d="M160 100 C166 106 174 114 179 120"/>
+        </g>
+        <!-- angel skin: layered feather wings -->
+        <g class="wing wing-left angel-only">
+          <path class="wing-shape" d="M44 88 C20 60 -6 46 -30 44 C-12 62 12 80 40 94 Z"/>
+          <path class="wing-shape" d="M44 94 C18 78 -6 70 -28 72 C-8 86 16 98 42 100 Z"/>
+          <path class="wing-shape" d="M44 100 C22 94 2 94 -16 100 C2 110 24 112 44 108 Z"/>
+          <path class="wing-shape" d="M44 106 C28 106 14 110 2 120 C18 124 34 120 46 112 Z"/>
+          <path class="wing-plume" d="M46 84 C32 66 16 56 0 54 C10 70 28 84 44 92 Z"/>
+          <path class="wing-feather" d="M38 90 C18 70 -4 56 -24 50"/>
+          <path class="wing-feather" d="M38 96 C16 84 -4 78 -22 76"/>
+          <path class="wing-feather" d="M38 102 C20 98 4 98 -10 101"/>
+        </g>
+        <g class="wing wing-right angel-only">
+          <path class="wing-shape" d="M156 88 C180 60 206 46 230 44 C212 62 188 80 160 94 Z"/>
+          <path class="wing-shape" d="M156 94 C182 78 206 70 228 72 C208 86 184 98 158 100 Z"/>
+          <path class="wing-shape" d="M156 100 C178 94 198 94 216 100 C198 110 176 112 156 108 Z"/>
+          <path class="wing-shape" d="M156 106 C172 106 186 110 198 120 C182 124 166 120 154 112 Z"/>
+          <path class="wing-plume" d="M154 84 C168 66 184 56 200 54 C190 70 172 84 156 92 Z"/>
+          <path class="wing-feather" d="M162 90 C182 70 204 56 224 50"/>
+          <path class="wing-feather" d="M162 96 C184 84 204 78 222 76"/>
+          <path class="wing-feather" d="M162 102 C180 98 196 98 210 101"/>
+        </g>
+        <ellipse class="ghost-arm" cx="26" cy="116" rx="15" ry="22" transform="rotate(28 26 116)"/>
+        <ellipse class="ghost-arm" cx="174" cy="116" rx="15" ry="22" transform="rotate(-28 174 116)"/>
+        <path class="horn dark-only" d="M52 34 C42 18 40 8 44 2 C54 12 62 20 66 30 Z"/>
+        <path class="horn dark-only" d="M148 34 C158 18 160 8 156 2 C146 12 138 20 134 30 Z"/>
+        <path class="ghost-body" d="M100 12 C58 12 31 46 31 92 L31 150 Q41 136 52 150 Q63 164 74 150 Q85 136 96 150 Q107 164 118 150 Q129 136 140 150 Q151 164 162 150 Q169 141 169 150 L169 92 C169 46 142 12 100 12 Z"/>
+        <g class="halo angel-only">
+          <ellipse class="halo-glow" cx="100" cy="-4" rx="35" ry="10"/>
+          <ellipse class="halo-ring" cx="100" cy="-4" rx="35" ry="10"/>
+        </g>
+        <path class="hairpin" d="M138 26 l4.5 10.5 L153 41 l-10.5 4.5 L138 56 l-4.5-10.5 L123 41 l10.5-4.5 Z"/>
+        <ellipse class="blush" cx="57" cy="110" rx="13" ry="8"/>
+        <ellipse class="blush" cx="143" cy="110" rx="13" ry="8"/>
+        <g id="eyes">
+          <ellipse class="eye" cx="78" cy="90" rx="7.5" ry="11.5"/>
+          <ellipse class="eye" cx="122" cy="90" rx="7.5" ry="11.5"/>
+          <circle class="eye-shine" cx="80.5" cy="85.5" r="2.6"/>
+          <circle class="eye-shine" cx="124.5" cy="85.5" r="2.6"/>
+        </g>
+        <path class="crack dark-only" d="M128 52 l7 10 l-6 8 l8 9"/>
+        <path class="mouth" d="M91 107 Q100 115 109 107"/>
+      </svg>
+    </div>
+  </button>
 </div>
-<div id="bubble"></div>
-<div id="pokeCount">戳了它 0 次</div>
+
+<main>
+  <section class="hero" data-stop="出发">
+    <div class="wrap">
+      <span class="pill" data-dark="PORTFOLIO // 暗黑版预览" data-angel="滚动陪逛 · 天使版">滚动陪逛 · MrX 的小玩意</span>
+      <h1 id="heroTitle" data-dark-html="黑曜石底，<br><span class=&quot;grad&quot;>朱砂红描边。</span>" data-angel-html="头顶光环，<br><span class=&quot;grad&quot;>陪你慢慢逛。</span>">你往下滚，<br><span class="grad">我陪你逛。</span></h1>
+      <p class="lede" data-dark="模拟作品集主页的排版：深色底、微光网格、等宽字点缀。小幽灵换上深色半透明身体、朱砂红描边和红光眼睛，粉脸颊和星星发夹都摘了，头上多了对小角，背后展开一对蝙蝠翅膀慢慢扇。往下滚，看它躲在项目卡片后面探头还出不出戏。" data-angel="小幽灵换上天使皮肤啦：头顶一圈金色光环，背后一对小白翅膀轻轻扇着，整页都是云朵和柔光。往下滚，它扇着翅膀陪你逛，躲到卡片后面探头的时候，光环会先露出来。">这只小幽灵住在页面里。你滚到哪儿，它就飘到哪儿——
+        躲到卡片后面探头，歪着身子看你，最后坐在页脚等你逛完。
+        它眼睛还会跟着你的鼠标转，不信你动一动；也可以直接点它一下。</p>
+      <div class="hero-actions">
+        <button class="btn" type="button" data-goto="1" data-dark="往下看项目 ↓" data-angel="扇着翅膀往下逛 ↓">开始往下逛 ↓</button>
+        <button class="btn ghost-btn" type="button" id="heroPoke" data-dark="先戳它一下" data-angel="先摸摸它">先戳它一下</button>
+      </div>
+      <div class="scroll-hint" aria-hidden="true"><div class="mouse"></div><span data-dark="SCROLL // 它在暗处跟着你" data-angel="慢慢滚，它在云上跟着你">慢慢滚，别把它甩丢了</span></div>
+    </div>
+  </section>
+
+  <section data-stop="躲猫猫">
+    <div class="wrap">
+      <article class="card" id="card1">
+        <div class="station" data-dark="PROJECT 01 // 躲猫猫" data-angel="第一站 · 躲云后">第一站 · 躲猫猫</div>
+        <h2 data-dark="躲在项目卡片后面，只露一对红眼睛" data-angel="躲到卡片后面，光环先探出来">它先躲到卡片后面，只探出半个头</h2>
+        <p data-dark="这一站模拟项目卡片区：它藏在卡片后面，身体被挡住，只探出半个头。深色身体融进黑底，剩下朱砂红描边和两点红光——像终端里没关掉的进程，还在盯着你。" data-angel="这一站它藏在卡片后面，身体被挡住，只探出半个头——不过头顶的光环藏不住，金灿灿一圈先露出来，翅膀尖也在卡片边上扇来扇去，想装没在都难。">没有跟随鼠标，也没有花哨的 3D。它的路线是<b>跟着滚动进度</b>走的：
+          页面滚多少，它就沿着预设的路线飘多少，还会自己转身、歪头、变大变小。
+          这一站它藏在卡片后面——层级比卡片低，所以身体被挡住，只露个脑袋偷看你。</p>
+        <svg class="route-svg" viewBox="0 0 480 74" aria-hidden="true">
+          <path d="M14 58 C 110 8, 180 66, 250 34 S 400 10, 466 40" fill="none"
+                stroke="var(--accent)" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" opacity=".65"/>
+          <g fill="var(--accent)">
+            <circle cx="14" cy="58" r="6"/><circle cx="140" cy="38" r="6" opacity=".75"/>
+            <circle cx="250" cy="34" r="6" opacity=".55"/><circle cx="360" cy="24" r="6" opacity=".4"/>
+          </g>
+          <path d="M466 24 l4.5 10.5 L481 39 l-10.5 4.5 L466 54 l-4.5-10.5 L451 39 l10.5-4.5 Z" fill="#ffb26b"/>
+        </svg>
+        <div class="chips"><span class="chip" data-dark="SCROLL-DRIVEN" data-angel="光环藏不住">滚动驱动</span><span class="chip" data-dark="ROUTE" data-angel="预设路线">预设路线</span><span class="chip" data-dark="OCCLUSION" data-angel="卡片遮挡">卡片遮挡</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section data-stop="看你呢">
+    <div class="wrap">
+      <article class="card" id="card2">
+        <div class="station" data-dark="PROJECT 02 // 盯着你" data-angel="第二站 · 看着你">第二站 · 看你呢</div>
+        <h2 data-dark="飘在空地上，红眼睛跟着你转" data-angel="飘在云边，眼睛温柔地跟着你">飘到右边空地，眼睛一直盯着你</h2>
+        <p data-dark="它飘到卡片旁边的空地上。眼睛还是会跟着鼠标转，只是换成了红光——在黑底上像两颗待机指示灯。你把鼠标移到角落，它就斜着眼看过去。" data-angel="它飘到卡片旁边的空地上，翅膀一下一下扇着保持悬停。眼睛还是会跟着你的鼠标转，你把鼠标移到角落，它就歪着头看过去，光环跟着轻轻晃。">这一站它在旁边的空地上飘着。注意它的眼睛——<b>会跟着你的鼠标方向转</b>，
+          你把鼠标移到屏幕角落，它就斜着眼看过去。手机上用手指拖一拖也一样。
+          停下来的时候它还会自己上下漂浮、轻轻摆动，像在水里泡着。</p>
+        <div class="chips"><span class="chip" data-dark="EYE-TRACK" data-angel="眼睛跟随">眼睛跟随</span><span class="chip" data-dark="BLINK" data-angel="还会眨眼">还会眨眼</span><span class="chip" data-dark="FLOAT" data-angel="翅膀悬停">停住也漂浮</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section data-stop="歪头探脑">
+    <div class="wrap">
+      <article class="card right" id="card3">
+        <div class="station" data-dark="PROJECT 03 // 横穿" data-angel="第三站 · 飞过去">第三站 · 歪头探脑</div>
+        <h2 data-dark="横穿页面，从左边歪头探出来" data-angel="扇着翅膀横穿，从左边探头">换个方向，再从左边探一次头</h2>
+        <p data-dark="继续往下，它横穿整个页面，歪着身子从这张卡片左上角探出来，额头上那道红裂纹跟着晃。往回滚它原路飘回去，可以来回滚着看它穿卡片。" data-angel="继续往下，它扇着翅膀横穿整个页面，歪着身子从这张卡片的左上角探出来。往回滚它就原路飞回去，你可以来回滚着看它飞。">继续往下，它会横穿页面，<b>歪着身子</b>从这张卡片的左上角探出来。
+          穿过去的时候它会先钻到卡片后面再冒头，像真的在页面里躲来躲去。
+          往回滚它也会原路飘回去，你可以来回滚着玩。</p>
+        <div class="chips"><span class="chip" data-dark="TILT 16°" data-angel="歪头 16°">歪头 16°</span><span class="chip" data-dark="CROSS-PAGE" data-angel="横穿页面">横穿页面</span><span class="chip" data-dark="REVERSIBLE" data-angel="可来回滚">可来回滚</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section data-stop="戳它">
+    <div class="wrap">
+      <article class="card" id="card4">
+        <div class="station" data-dark="PROJECT 04 // 戳它" data-angel="第四站 · 摸摸它">第四站 · 戳它</div>
+        <h2 data-dark="点它一下，看它还害不害羞" data-angel="点它一下，它会祝福你">点它一下，它会害羞</h2>
+        <p data-dark="它坐在卡片角上。点它一下：还是会跳起来、冒一句话，只是台词换了副口吻。左上角可以切回可爱版，三套皮肤对照着看，判断哪版更配你的主页。" data-angel="它坐在卡片角上，翅膀收起来歇着。点它一下试试：会跳起来、脸变红，还会冒出一句温柔的话。左上角可以在可爱版、暗黑版、天使版之间来回切。">它现在坐在卡片角上。点它一下试试：会<b>跳起来、脸变红</b>，
+          还会冒出一句随机的话。右上角可以切换夜里逛——天一黑，星星全出来，
+          它身上还会发一点光。</p>
+        <div class="poke-row">
+          <button class="btn" type="button" id="cardPoke">戳它一下</button>
+          <span class="poke-count">已经被戳了 <b id="pokeCount">0</b> 次</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="footer" data-stop="页脚">
+    <div class="wrap">
+      <h2 id="footerTitle" data-dark-html="逛完啦，<br>它坐这儿等你。" data-angel-html="逛完啦，<br>它在云上等你。">逛完啦，<br>它坐这儿等你。</h2>
+      <p class="lede" data-dark="最后一站，它飘回中间坐在标题上。暗黑版要是还觉得太可爱，就让它去小玩意页面里单独住，主页保持酷炫。" data-angel="最后一站，它扇着翅膀飘回中间，坐在标题上面晃裙边，光环在头顶慢慢转。今天也要开心哦。">最后一站，它飘回中间，坐在标题上面晃脚——哦，它没有脚，晃裙边。</p>
+      <button class="btn" type="button" data-goto="0">回到顶部，再逛一遍 ↑</button>
+      <p class="fine" data-dark="OBSIDIAN × VERMILION // 纯 HTML / CSS / JS · 内联 SVG" data-angel="白金配色 · 光环与小翅膀 · 纯 HTML / CSS / JS · 内联 SVG">纯 HTML / CSS / JS · 一只内联 SVG 小幽灵 · 没有图片，没有外部依赖</p>
+    </div>
+  </section>
+</main>
 
 <script>
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-// stars
-const stars=$('#stars');
-for(let i=0;i<70;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'vw';s.style.top=Math.random()*100+'vh';s.style.animationDelay=(Math.random()*2.6)+'s';stars.appendChild(s);}
-// stations + dots
-const sections=$$('[data-station]'), dots=$('#dots');
-sections.forEach((sec,i)=>{const b=document.createElement('button');b.title='第 '+(i+1)+' 站';b.onclick=()=>sec.scrollIntoView({behavior:'smooth'});dots.appendChild(b);});
-const dotBtns=$$('#dots button');
-// ghost route keyframes: x/y in vw/vh (top-left of ghost), rot deg
-const route=[
-  {x:62,y:26,r:0},{x:34,y:30,r:-6},{x:8,y:34,r:4},{x:38,y:26,r:10},{x:56,y:20,r:-3},{x:44,y:14,r:0}
-];
-const wrap=$('#ghostWrap');
-function lerp(a,b,t){return a+(b-a)*t}
-function place(){
-  const max=document.documentElement.scrollHeight-innerHeight;
-  const p=max>0?scrollY/max:0;
-  $('#progress').style.width=(p*100)+'%';
-  const seg=Math.min(route.length-2,Math.floor(p*(route.length-1)));
-  const t=p*(route.length-1)-seg, A=route[seg], B=route[seg+1];
-  const mobile=innerWidth<640;
-  let x=lerp(A.x,B.x,t), y=lerp(A.y,B.y,t), r=lerp(A.r,B.r,t);
-  if(mobile) x=Math.min(72,Math.max(2,x));
-  wrap.style.transform=`translate(${x}vw,${y}vh) rotate(${r}deg)`;
-  const cur=Math.round(p*(sections.length-1));
-  dotBtns.forEach((d,i)=>d.classList.toggle('on',i===cur));
-  moveBubble();
-}
-addEventListener('scroll',place,{passive:true}); addEventListener('resize',place);
-// eyes follow pointer
-const pupils=$$('.pupil');
-addEventListener('pointermove',e=>{
-  const r=wrap.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
-  const dx=e.clientX-cx, dy=e.clientY-cy, d=Math.hypot(dx,dy)||1, m=Math.min(3.2,d/60);
-  pupils.forEach(p=>p.setAttribute('transform',`translate(${dx/d*m},${dy/d*m})`));
-});
-// skins + lines
-const lines={
-  cute:["你戳我，我就害羞。","别戳啦，痒。","嘿嘿，被你发现了。","陪你滚到最后哦。","再戳我就躲起来。"],
-  dark:["哼。","别戳。","……看什么。","滚你的，我跟着。","再戳试试。"],
-  angel:["没关系，慢慢来。","我陪着你呢。","今天也辛苦啦。","戳一下也没关系哦。","愿你今晚睡个好觉。"]
-};
-let skin='cute', pokes=0, bubbleTimer;
-$$('[data-skin-btn]').forEach(b=>b.onclick=()=>{
-  skin=b.dataset.skinBtn; document.body.dataset.skin=skin;
-  $$('[data-skin-btn]').forEach(x=>x.classList.toggle('on',x===b));
-  say(lines[skin][0]);
-});
-$('#nightBtn').onclick=e=>{document.body.classList.toggle('night');e.target.classList.toggle('on');};
-const bubble=$('#bubble');
-function moveBubble(){
-  const r=wrap.getBoundingClientRect();
-  bubble.style.left=(r.left+r.width/2)+'px'; bubble.style.top=(r.top-44)+'px';
-}
-function say(text){
-  bubble.textContent=text; moveBubble(); bubble.classList.add('show');
-  clearTimeout(bubbleTimer); bubbleTimer=setTimeout(()=>bubble.classList.remove('show'),1900);
-}
-const ghost=$('#ghost'), eyes=$('#eyes');
-ghost.addEventListener('click',()=>{
-  pokes++; $('#pokeCount').textContent='戳了它 '+pokes+' 次';
-  ghost.classList.remove('shy'); void ghost.offsetWidth; ghost.classList.add('shy');
-  eyes.style.transform='scaleY(.15)'; eyes.style.transformOrigin='64px 62px';
-  setTimeout(()=>eyes.style.transform='',520);
-  say(lines[skin][Math.floor(Math.random()*lines[skin].length)]);
-});
-place();
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ghost = document.getElementById("ghost");
+  var bubble = document.getElementById("bubble");
+  var eyes = document.getElementById("eyes");
+  var progressBar = document.getElementById("progressBar");
+  var sections = Array.prototype.slice.call(document.querySelectorAll("section[data-stop]"));
+
+  /* ---------- stars ---------- */
+  var starsBox = document.getElementById("stars");
+  var sparkPath = "M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z";
+  for (var i = 0; i < 80; i++){
+    var s;
+    if (i % 9 === 0){
+      s = document.createElementNS("http://www.w3.org/2000/svg","svg");
+      s.setAttribute("viewBox","0 0 24 24");
+      s.innerHTML = '<path d="' + sparkPath + '" fill="currentColor"/>';
+      s.className.baseVal = "spark";
+      var sz = 10 + Math.random() * 12;
+      s.style.width = sz + "px"; s.style.height = sz + "px";
+    } else {
+      s = document.createElement("span");
+      s.className = "star";
+      var d = 2 + Math.random() * 3;
+      s.style.width = d + "px"; s.style.height = d + "px";
+    }
+    s.style.left = (Math.random() * 100) + "%";
+    s.style.top = (Math.random() * 100) + "%";
+    s.style.animationDelay = (Math.random() * 4) + "s";
+    s.style.animationDuration = (2.4 + Math.random() * 2.6) + "s";
+    starsBox.appendChild(s);
+  }
+
+  /* ---------- theme ---------- */
+  var themeBtn = document.getElementById("themeBtn");
+  var themeLabel = document.getElementById("themeLabel");
+  var themeIcon = document.getElementById("themeIcon");
+  var MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+  var SUN = '<circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M19.4 4.6l-1.7 1.7M6.3 17.7l-1.7 1.7"/>';
+  function setTheme(t){
+    document.documentElement.setAttribute("data-theme", t);
+    themeLabel.textContent = t === "dark" ? "白天逛" : "夜里逛";
+    themeIcon.innerHTML = t === "dark" ? SUN : MOON;
+  }
+  if (window.matchMedia("(prefers-color-scheme: dark)").matches) setTheme("dark");
+  themeBtn.addEventListener("click", function(){
+    var cur = document.documentElement.getAttribute("data-theme");
+    setTheme(cur === "dark" ? "light" : "dark");
+  });
+
+  /* ---------- route anchors (document coordinates) ---------- */
+  var stops = [];   // {scroll, x, y, rot, scale, front}
+  function docRect(el){
+    var r = el.getBoundingClientRect();
+    return { left:r.left + window.scrollX, right:r.right + window.scrollX,
+             top:r.top + window.scrollY, bottom:r.bottom + window.scrollY,
+             width:r.width, height:r.height };
+  }
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  function buildStops(){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var mobile = vw <= 820;
+    var maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+    var heroTitle = docRect(document.getElementById("heroTitle"));
+    var card1 = docRect(document.getElementById("card1"));
+    var card2 = docRect(document.getElementById("card2"));
+    var card3 = docRect(document.getElementById("card3"));
+    var card4 = docRect(document.getElementById("card4"));
+    var footTitle = docRect(document.getElementById("footerTitle"));
+    var anchors = [
+      { x: heroTitle.right - (mobile ? 6 : 26), y: heroTitle.top + 6,  rot: 7,   scale: 1.06, front: true  },
+      { x: card1.right - 8,                     y: card1.top + 4,      rot: 16,  scale: .96,  front: false },
+      mobile
+        ? { x: vw - 54, y: card2.top - 30, rot: -8, scale: 1.02, front: true }
+        : { x: Math.min(card2.right + (vw - card2.right) / 2, vw - 96), y: card2.top + 110, rot: -8, scale: 1.1, front: true },
+      { x: card3.left + 8,                      y: card3.top + 4,      rot: -16, scale: .96,  front: false },
+      { x: card4.right - 14,                    y: card4.bottom - 16,  rot: 8,   scale: 1.04, front: true  },
+      { x: vw / 2,                              y: footTitle.top - 34, rot: 0,   scale: 1.14, front: true  }
+    ];
+    stops = sections.map(function(sec, idx){
+      var r = docRect(sec);
+      var scroll = clamp(r.top - Math.max(0, (vh - r.height) / 2), 0, maxScroll);
+      if (idx === 0) scroll = 0;
+      if (idx === sections.length - 1) scroll = maxScroll;
+      var a = anchors[idx];
+      return { scroll: scroll, x: clamp(a.x, 58, vw - 58), y: a.y,
+               rot: a.rot, scale: a.scale, front: a.front };
+    });
+  }
+
+  function smoother(t){ return t * t * t * (t * (t * 6 - 15) + 10); }
+  function targetAt(scrollY){
+    if (scrollY <= stops[0].scroll) return Object.assign({}, stops[0], {seg:0, t:0});
+    for (var i = 0; i < stops.length - 1; i++){
+      var a = stops[i], b = stops[i + 1];
+      if (scrollY <= b.scroll || i === stops.length - 2){
+        var raw = clamp((scrollY - a.scroll) / Math.max(1, b.scroll - a.scroll), 0, 1);
+        var t = smoother(raw);
+        var arc = Math.sin(raw * Math.PI);
+        return {
+          x: a.x + (b.x - a.x) * t,
+          y: a.y + (b.y - a.y) * t - arc * 46,
+          rot: a.rot + (b.rot - a.rot) * t + arc * (b.x >= a.x ? 9 : -9),
+          scale: a.scale + (b.scale - a.scale) * t + arc * .07,
+          front: raw < .45 ? a.front : b.front,
+          seg: i, t: raw
+        };
+      }
+    }
+  }
+
+  /* ---------- motion loop ---------- */
+  var cur = null, lastScroll = window.scrollY, velocity = 0;
+  function frame(){
+    var sy = window.scrollY;
+    velocity = velocity * .82 + (sy - lastScroll) * .18;
+    lastScroll = sy;
+    var tgt = targetAt(sy);
+    if (!cur || reduced) cur = { x:tgt.x, y:tgt.y, rot:tgt.rot, scale:tgt.scale };
+    var k = reduced ? 1 : .115;
+    cur.x += (tgt.x - cur.x) * k;
+    cur.y += (tgt.y - cur.y) * k;
+    cur.rot += (tgt.rot - cur.rot) * k;
+    cur.scale += (tgt.scale - cur.scale) * k;
+    var tilt = clamp(velocity * .55, -13, 13);
+    ghost.style.transform =
+      "translate(" + (cur.x) + "px," + (cur.y) + "px) translate(-50%,-50%)" +
+      " rotate(" + (cur.rot + tilt) + "deg) scale(" + cur.scale + ")";
+    document.body.classList.toggle("ghost-front", !!tgt.front);
+    var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    progressBar.style.transform = "scaleX(" + clamp(sy / maxScroll, 0, 1) + ")";
+    updateDots(sy);
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- dots ---------- */
+  var dotsBox = document.getElementById("dots");
+  var dotEls = sections.map(function(sec, idx){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "dot";
+    b.setAttribute("aria-label", "去" + sec.getAttribute("data-stop"));
+    b.innerHTML = "<span>" + sec.getAttribute("data-stop") + "</span><i></i>";
+    b.addEventListener("click", function(){ gotoStop(idx); });
+    dotsBox.appendChild(b);
+    return b;
+  });
+  var activeDot = -1;
+  function updateDots(sy){
+    var best = 0, bestDist = Infinity;
+    stops.forEach(function(s, i){
+      var d = Math.abs(s.scroll - sy);
+      if (d < bestDist){ bestDist = d; best = i; }
+    });
+    if (best !== activeDot){
+      activeDot = best;
+      dotEls.forEach(function(el, i){ el.classList.toggle("active", i === best); });
+    }
+  }
+  function gotoStop(idx){
+    if (!stops[idx]) return;
+    window.scrollTo({ top: stops[idx].scroll, behavior: reduced ? "auto" : "smooth" });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-goto]"), function(btn){
+    btn.addEventListener("click", function(){ gotoStop(parseInt(btn.getAttribute("data-goto"), 10)); });
+  });
+
+  /* ---------- eyes follow pointer ---------- */
+  var pointer = null, eyeRaf = false;
+  window.addEventListener("pointermove", function(e){
+    pointer = { x: e.clientX, y: e.clientY };
+    if (!eyeRaf){ eyeRaf = true; requestAnimationFrame(lookAtPointer); }
+  }, { passive: true });
+  function lookAtPointer(){
+    eyeRaf = false;
+    if (!pointer) return;
+    var r = ghost.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height * .44;
+    var dx = pointer.x - cx, dy = pointer.y - cy;
+    var dist = Math.hypot(dx, dy) || 1;
+    var mag = Math.min(1, dist / 260);
+    eyes.style.transform = "translate(" + (dx / dist * 6.5 * mag) + "px," + (dy / dist * 5 * mag) + "px)";
+  }
+  /* blink */
+  (function blink(){
+    setTimeout(function(){
+      if (!ghost.classList.contains("shy")){
+        ghost.classList.add("blink");
+        setTimeout(function(){ ghost.classList.remove("blink"); }, 150);
+      }
+      blink();
+    }, 2400 + Math.random() * 2600);
+  })();
+
+  /* ---------- poke the ghost ---------- */
+  var lines = [
+    "欸，被发现了！", "别戳啦，痒。", "我飘得还稳吧？",
+    "继续往下，我跟着呢。", "嘿嘿。", "这是我的地盘哦。",
+    "滚慢点，我腿短——哦，我没腿。", "你戳我，我就害羞。"
+  ];
+  var lastLine = -1, pokes = 0, bubbleTimer = null;
+  var pokeCount = document.getElementById("pokeCount");
+  function poke(){
+    pokes++;
+    pokeCount.textContent = pokes;
+    var pool = skin === "dark" ? darkLines : skin === "angel" ? angelLines : lines;
+    var idx;
+    do { idx = Math.floor(Math.random() * pool.length); } while (idx === lastLine);
+    lastLine = idx;
+    bubble.textContent = pool[idx];
+    var r = ghost.getBoundingClientRect();
+    var cx = r.left + r.width / 2;
+    bubble.style.setProperty("--bubble-shift",
+      cx > window.innerWidth - 130 ? "-82%" : cx < 130 ? "-18%" : "-50%");
+    bubble.classList.add("show");
+    ghost.classList.add("shy");
+    ghost.classList.remove("boing");
+    void ghost.offsetWidth;
+    ghost.classList.add("boing");
+    burst();
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(function(){
+      bubble.classList.remove("show");
+      ghost.classList.remove("shy");
+    }, 2100);
+  }
+  function burst(){
+    if (reduced || !ghost.animate) return;
+    var colors = skin === "dark" ? ["#e63b2e", "#ff6a4d", "#ffb26b", "#f5f0ea"]
+      : skin === "angel" ? ["#f5c542", "#ffd98a", "#ffffff", "#ffb3a0"]
+      : ["#ff8fb3", "#a78bfa", "#ffb26b", "#7c5dfa"];
+    for (var i = 0; i < 7; i++){
+      var p = document.createElement("span");
+      p.className = "burst";
+      p.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + sparkPath + '" fill="' + colors[i % colors.length] + '"/></svg>';
+      ghost.appendChild(p);
+      var ang = (i / 7) * Math.PI * 2 + Math.random() * .5;
+      var dist = 52 + Math.random() * 42;
+      var anim = p.animate([
+        { transform: "translate(-50%,-50%) scale(.4) rotate(0deg)", opacity: 1 },
+        { transform: "translate(calc(-50% + " + Math.cos(ang) * dist + "px), calc(-50% + " + Math.sin(ang) * dist + "px)) scale(1.1) rotate(140deg)", opacity: 0 }
+      ], { duration: 640 + Math.random() * 220, easing: "cubic-bezier(.2,.8,.4,1)" });
+      anim.onfinish = (function(el){ return function(){ el.remove(); }; })(p);
+    }
+  }
+  ghost.addEventListener("click", poke);
+  document.getElementById("heroPoke").addEventListener("click", poke);
+  document.getElementById("cardPoke").addEventListener("click", poke);
+
+  /* ---------- card reveal ---------- */
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, { threshold: .22 });
+  Array.prototype.forEach.call(document.querySelectorAll(".card"), function(c){ io.observe(c); });
+
+
+  /* ---------- skin: cute / dark / angel ---------- */
+  var skin = "cute";
+  var darkLines = [
+    "……被发现了。", "别戳。", "我在这儿守着。",
+    "继续往下，我跟着。", "哼。", "这是我的地盘。",
+    "滚慢点。", "红眼睛，吓到你了？"
+  ];
+  var angelLines = [
+    "慢慢来，我陪你。", "今天也要开心哦。", "别怕，我在呢。",
+    "你已经很棒啦。", "累了就歇一会儿。", "我把好运分你一点。",
+    "往下滚，我扇着翅膀跟。", "戳我也没关系哦。"
+  ];
+  var skinStops = {
+    cute: null,
+    dark: ["出发", "躲猫猫", "盯着你", "横穿", "戳它", "页脚"],
+    angel: ["出发", "躲云后", "看着你", "飞过去", "摸摸它", "云端"]
+  };
+  var skinTitles = {
+    cute: "滚动小幽灵 demo",
+    dark: "小幽灵 · 暗黑版预览",
+    angel: "小幽灵 · 天使版"
+  };
+  var copyEls = Array.prototype.slice.call(
+    document.querySelectorAll("[data-dark],[data-dark-html],[data-angel],[data-angel-html]"));
+  copyEls.forEach(function(el){
+    el.setAttribute("data-cute-html", el.innerHTML);
+  });
+  function setSkin(next){
+    skin = next;
+    document.documentElement.setAttribute("data-skin", next);
+    document.getElementById("skinCute").setAttribute("aria-pressed", next === "cute");
+    document.getElementById("skinDark").setAttribute("aria-pressed", next === "dark");
+    document.getElementById("skinAngel").setAttribute("aria-pressed", next === "angel");
+    copyEls.forEach(function(el){
+      var htmlAttr = "data-" + next + "-html", textAttr = "data-" + next;
+      if (next !== "cute" && el.hasAttribute(htmlAttr)) el.innerHTML = el.getAttribute(htmlAttr);
+      else if (next !== "cute" && el.hasAttribute(textAttr)) el.innerHTML = el.getAttribute(textAttr);
+      else el.innerHTML = el.getAttribute("data-cute-html");
+    });
+    dotEls.forEach(function(el, i){
+      var name = skinStops[next] ? skinStops[next][i] : sections[i].getAttribute("data-stop");
+      el.querySelector("span").textContent = name;
+      el.setAttribute("aria-label", "去" + name);
+    });
+    document.title = skinTitles[next];
+    /* copy length changed: re-measure route anchors */
+    setTimeout(function(){ buildStops(); }, 60);
+  }
+  document.getElementById("skinCute").addEventListener("click", function(){ setSkin("cute"); });
+  document.getElementById("skinDark").addEventListener("click", function(){ setSkin("dark"); });
+  document.getElementById("skinAngel").addEventListener("click", function(){ setSkin("angel"); });
+
+  /* ---------- init / resize ---------- */
+  var resizeTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){ buildStops(); cur = null; }, 120);
+  });
+  setSkin("cute");
+  buildStops();
+  /* fonts/layout may settle after load: re-measure once */
+  window.addEventListener("load", function(){ buildStops(); cur = null; });
+  requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
