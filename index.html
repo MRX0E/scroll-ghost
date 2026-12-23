@@ -1007,5 +1007,61 @@ const btn=document.getElementById("pet-chat");
 if(btn)btn.addEventListener("click",()=>{if(Math.random()<0.5){const t=extra[i%extra.length];i++;setTimeout(()=>{document.getElementById("pet-msg").textContent="👻 "+t;},80);}});
 })();
 </script>
+<style>.held-item{position:fixed;z-index:101;font-size:38px;pointer-events:none;transform:translate(-50%,-50%)}</style>
+<script id="sponge-mode">
+(function(){
+const KEY='scroll-ghost-pet-v1';
+let pet=JSON.parse(localStorage.getItem(KEY)||'{}');
+if(pet.sat===undefined||pet.sat>90)pet.sat=55;
+if(pet.clean===undefined)pet.clean=45;
+pet.love=pet.love||0;pet.last=Date.now();
+localStorage.setItem(KEY,JSON.stringify(pet));
+const panel=document.getElementById('pet-panel');
+const cleanRow=document.createElement('div');
+cleanRow.innerHTML='清洁 <span id="pet-clean-num"></span>%<div style="height:8px;background:#eee;border-radius:99px;overflow:hidden;margin:3px 0 6px"><div id="pet-clean-bar" style="height:100%;background:linear-gradient(90deg,#7dd3fc,#38bdf8);border-radius:99px"></div></div>';
+panel.insertBefore(cleanRow,panel.children[2]);
+function render(){
+ document.getElementById('pet-clean-num').textContent=Math.round(pet.clean);
+ document.getElementById('pet-clean-bar').style.width=pet.clean+'%';
+ const satBar=panel.querySelector('div[style*="linear-gradient(90deg,#ffb26b"]')||panel.querySelectorAll('div')[1];
+}
+render();
+function save(){pet.last=Date.now();localStorage.setItem(KEY,JSON.stringify(pet));render();}
+function say(t){document.getElementById('pet-msg').textContent='👻 '+t;}
+let held=null,mode=null,foodType=null,rub=0,lastPos=null;
+function pickup(emoji,m,ft){
+ drop();mode=m;foodType=ft;rub=0;
+ held=document.createElement('div');held.className='held-item';held.textContent=emoji;document.body.appendChild(held);
+ say(m==='bath'?'拿海绵在我身上蹭蹭～':'把好吃的送到我嘴边～');
+}
+function drop(){if(held)held.remove();held=null;mode=null;}
+addEventListener('pointermove',e=>{
+ if(!held)return;
+ held.style.left=e.clientX+'px';held.style.top=e.clientY+'px';
+ const g=document.querySelector('.ghost'),r=g.getBoundingClientRect();
+ const inside=e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom;
+ if(mode==='bath'&&inside&&lastPos){
+   const d=Math.hypot(e.clientX-lastPos.x,e.clientY-lastPos.y);
+   if(d>14){rub+=d;pet.clean=Math.min(100,pet.clean+d/28);
+     const b=document.createElement('div');b.className='bath-bubble';b.textContent='🫧';b.style.left=e.clientX+'px';b.style.top=e.clientY+'px';document.body.appendChild(b);setTimeout(()=>b.remove(),1200);
+     render();
+     if(pet.clean>=100){pet.love+=3;say('洗香香啦，谢谢你！');save();drop();}
+   }
+ }
+ if(mode==='food'&&inside){
+   const gain={candy:12,cookie:18,milk:15}[foodType]||12;
+   pet.sat=Math.min(100,pet.sat+gain);pet.love+=1;
+   say('啊呜，好吃！');save();drop();
+   g.classList.remove('boing');void g.offsetWidth;g.classList.add('boing');
+ }
+ lastPos={x:e.clientX,y:e.clientY};
+});
+addEventListener('pointerdown',e=>{if(held&&mode==='bath'&&e.target.id==='pet-bath')drop();},true);
+const bath=document.getElementById('pet-bath');
+bath.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();pickup('🧽','bath');},true);
+const foodEmoji={candy:'🍬',cookie:'⭐',milk:'🥛'};
+document.querySelectorAll('#pet-panel [data-food]').forEach(b=>b.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();pickup(foodEmoji[b.dataset.food],'food',b.dataset.food);},true));
+})();
+</script>
 </body>
 </html>
