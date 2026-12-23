@@ -64,6 +64,11 @@
   body[data-skin="dark"] .g-mouth{stroke:#e8e2d9}
   body[data-skin="angel"] .g-mouth{stroke:#8a6d2f}
   .only-cute,.only-dark,.only-angel{display:none}
+  .wing-l{transform-origin:30px 70px;animation:flapL 1.6s ease-in-out infinite}
+  .wing-r{transform-origin:98px 70px;animation:flapR 1.6s ease-in-out infinite}
+  .wing-soft{animation-duration:2.4s}
+  @keyframes flapL{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-9deg)}}
+  @keyframes flapR{0%,100%{transform:rotate(0deg)}50%{transform:rotate(9deg)}}
   body[data-skin="cute"] .only-cute{display:block}
   body[data-skin="dark"] .only-dark{display:block}
   body[data-skin="angel"] .only-angel{display:block}
@@ -134,10 +139,29 @@
 
 <div id="ghostWrap">
   <svg id="ghost" viewBox="0 0 128 140" aria-label="小幽灵">
-    <!-- angel wings -->
+    <!-- dark bat wings -->
+    <g class="only-dark">
+      <g class="wing-l">
+        <path d="M32 62 Q14 38 2 34 Q8 48 4 58 Q14 56 15 68 Q23 62 24 76 Q29 68 34 78 Z" fill="#241f2e" stroke="#e63b2e" stroke-width="2" stroke-linejoin="round"/>
+      </g>
+      <g class="wing-r">
+        <path d="M96 62 Q114 38 126 34 Q120 48 124 58 Q114 56 113 68 Q105 62 104 76 Q99 68 94 78 Z" fill="#241f2e" stroke="#e63b2e" stroke-width="2" stroke-linejoin="round"/>
+      </g>
+    </g>
+    <!-- angel feather wings -->
     <g class="only-angel">
-      <path d="M26 78 Q2 66 6 44 Q20 52 24 40 Q30 58 34 66 Z" fill="#fff" stroke="#f0d492" stroke-width="2"/>
-      <path d="M102 78 Q126 66 122 44 Q108 52 104 40 Q98 58 94 66 Z" fill="#fff" stroke="#f0d492" stroke-width="2"/>
+      <g class="wing-l wing-soft" fill="#fff" stroke="#e8c877" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M34 58 Q14 44 6 26 Q22 30 32 44 Q36 52 34 58 Z"/>
+        <path d="M34 70 Q12 62 4 46 Q20 46 31 56 Q36 63 34 70 Z"/>
+        <path d="M35 82 Q16 78 7 65 Q22 63 32 71 Q37 77 35 82 Z"/>
+        <path d="M36 92 Q22 92 14 82 Q26 79 34 84 Q38 88 36 92 Z"/>
+      </g>
+      <g class="wing-r wing-soft" fill="#fff" stroke="#e8c877" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M94 58 Q114 44 122 26 Q106 30 96 44 Q92 52 94 58 Z"/>
+        <path d="M94 70 Q116 62 124 46 Q108 46 97 56 Q92 63 94 70 Z"/>
+        <path d="M93 82 Q112 78 121 65 Q106 63 96 71 Q91 77 93 82 Z"/>
+        <path d="M92 92 Q106 92 114 82 Q102 79 94 84 Q90 88 92 92 Z"/>
+      </g>
     </g>
     <!-- body -->
     <path class="g-body" d="M64 14 C38 14 24 36 24 62 L24 118 L36 106 L47 118 L58 106 L70 118 L81 106 L92 118 L104 106 L104 62 C104 36 90 14 64 14 Z"/>
