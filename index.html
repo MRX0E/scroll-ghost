@@ -926,7 +926,7 @@ document.querySelectorAll('.ghost').forEach(g=>{
 (function(){
 const KEY='scroll-ghost-pet-v1';
 function load(){return JSON.parse(localStorage.getItem(KEY)||'{"sat":80,"love":0,"last":Date.now()}');}
-function save(p){p.last=Date.now();localStorage.setItem(KEY,JSON.stringify(p));location.reload();}
+function save(p){p.last=Date.now();localStorage.setItem(KEY,JSON.stringify(p));}
 function msg(t){document.getElementById('pet-msg').textContent='👻 '+t;}
 const lines={
  hungry:['肚子咕咕叫了……','想吃星星饼干','喂我一口嘛，就一口'],
@@ -934,9 +934,6 @@ const lines={
  mid:['嘿嘿，你又来看我了','跟你在一起很安心','要不要摸摸我？'],
  high:['最喜欢你了！','你不在的时候我有乖乖等你','我们已经是很好的朋友啦'],
  max:['心意相通就是这种感觉吧','不管飘到哪，我都陪着你','你是我最重要的人']
-};
-document.getElementById('pet-bath').onclick=e=>{
- const p=load();p.love+=2;msg('🫧 洗香香啦，泡泡好舒服～');save(p);
 };
 document.getElementById('pet-chat').onclick=()=>{
  const p=load();
@@ -946,7 +943,7 @@ document.getElementById('pet-chat').onclick=()=>{
 })();
 </script>
 <style>
-#pet-panel{transition:left .25s,top .25s}
+#pet-panel{transition:none}
 #pet-bubble{position:fixed;z-index:99;background:#fff;color:#2a2145;border:2px solid #8b6ff0;border-radius:14px;padding:7px 11px;font-weight:700;font-size:14px;pointer-events:none;opacity:0;transition:opacity .25s;max-width:220px}
 .fly-food{position:fixed;z-index:100;font-size:30px;pointer-events:none;transition:all .65s cubic-bezier(.34,1.56,.64,1)}
 .bath-bubble{position:fixed;z-index:100;pointer-events:none;font-size:24px;animation:heartUp 1.2s ease-out forwards}
