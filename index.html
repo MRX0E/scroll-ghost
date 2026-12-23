@@ -1104,9 +1104,17 @@ function schedule(){
  clearTimeout(timer);
  timer=setTimeout(()=>{
    if(!g.dataset.free)return;
-   delete g.dataset.free;
-   layer.appendChild(g);
-   g.style.position='';g.style.left='';g.style.top='';g.style.right='';g.style.bottom='';g.style.zIndex='';
+   const home=window.__ghostHome;
+   if(home){
+     g.style.transition='left .9s cubic-bezier(.34,1.3,.64,1),top .9s cubic-bezier(.34,1.3,.64,1)';
+     g.style.left=home.left+'px';g.style.top=home.top+'px';
+     setTimeout(finish,950);
+   }else finish();
+   function finish(){
+     delete g.dataset.free;
+     layer.appendChild(g);
+     g.style.transition='';g.style.position='';g.style.left='';g.style.top='';g.style.right='';g.style.bottom='';g.style.zIndex='';
+   }
  },4000);
 }
 g.addEventListener('pointerup',schedule);
@@ -1137,6 +1145,20 @@ g.addEventListener('pointerdown',e=>{
 addEventListener('touchmove',e=>{
  if(document.querySelector('.held-item'))e.preventDefault();
 },{passive:false});
+})();
+</script>
+<script id="sound-toggle">
+(function(){
+const g=document.querySelector('.ghost');
+g.addEventListener('pointerdown',()=>{if(!g.dataset.free){const r=g.getBoundingClientRect();window.__ghostHome={left:r.left,top:r.top};}},true);
+const panel=document.getElementById('pet-panel');
+const btn=document.createElement('button');
+let on=localStorage.getItem('ghost-sound')!=='off';
+btn.textContent=on?'🔊 声音开':'🔇 声音关';
+btn.onclick=()=>{on=!on;localStorage.setItem('ghost-sound',on?'on':'off');btn.textContent=on?'🔊 声音开':'🔇 声音关';if(on&&window.__ghostSounds)window.__ghostSounds.chat();};
+panel.appendChild(btn);
+const orig=window.__ghostSounds;
+if(orig)Object.keys(orig).forEach(k=>{const f=orig[k];orig[k]=(...a)=>{if(localStorage.getItem('ghost-sound')!=='off')f(...a);};});
 })();
 </script>
 </body>
