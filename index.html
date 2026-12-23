@@ -987,5 +987,29 @@ if(bath)bath.addEventListener('click',()=>{
 });
 })();
 </script>
+<script id="ukagaka">
+(function(){
+const topics=[
+ '介绍一下我主人：他叫 MrX，软件工程出身，现在做制造业信息化，天天跟 ERP 和 MES 打交道。',
+ '我主人最大的爱好是 AI 和做小游戏，半夜灵感来了就手搓一个。',
+ '主人有个博客 mrx0e.top，还有一台甲骨文服务器，上面住着我和爆爆珠。',
+ '主人打守望先锋玩天使，火影手游也天天登，别问，问就是又菜又爱玩。',
+ '主人最近在小红书开了零号游戏铺，专门发手搓小游戏，去捧个场嘛。',
+ '主人说他记性不好，所以重要的事都让我和 Muse 记着。',
+ '主人是独身主义者，一个人把日子过得挺热闹，有我陪着呢。',
+ '主人参加过好多 AI 比赛，奖金不奖金的先不说，劲头是真的足。',
+ '我主人做东西讲究小而精，不堆料，灵魂到位就行。',
+ '主人喜欢深色模式，IDE 是深色，头像是深色，我暗黑版也是深色。',
+ '偷偷告诉你，主人其实很重感情，就是嘴硬，跟某个人一样。',
+ '主人养的桌面宠物猫会掉饱食度，我也会，所以记得喂我。'
+];
+let idx=Math.floor(Math.random()*topics.length);
+const btn=document.getElementById('pet-chat');
+if(btn)btn.addEventListener('click',()=>{
+  const t=topics[idx%topics.length];idx++;
+  setTimeout(()=>{document.getElementById('pet-msg').textContent='👻 '+t;},50);
+});
+})();
+</script>
 </body>
 </html>
