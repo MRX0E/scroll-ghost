@@ -1161,5 +1161,26 @@ const orig=window.__ghostSounds;
 if(orig)Object.keys(orig).forEach(k=>{const f=orig[k];orig[k]=(...a)=>{if(localStorage.getItem('ghost-sound')!=='off')f(...a);};});
 })();
 </script>
+<script id="chat-single">
+(function(){
+const pool=[
+ '我主人呀，是个爱做小游戏的人。','主人半夜灵感来了，就会手搓个小玩意儿。','主人有个小铺子，专门摆他做的小游戏。',
+ '主人打游戏的时候，我就在旁边飘着看。','主人记性不太好，重要的事都让我记着。','主人喜欢深色，我暗黑版就是照着他喜好来的。',
+ '主人其实很重感情，就是嘴硬。','主人做东西讲究小而精，跟我一样。','主人忙的时候，我就安静陪着他。','能当主人的小幽灵，我挺开心的。',
+ '今天也要开心哦，我陪你。','飘累了，想在你肩膀上歇一会儿。','你看，我的腮红是不是又粉了一点？','晚上好呀，月亮出来我就精神了。',
+ '星星饼干是我的最爱，没有之一。','洗完澡香香的，你闻闻。','我没有腿，但我飘得比谁都稳。','冬天想围一条小围巾，红色的那种。',
+ '别熬太晚哦，我会心疼的。','今天的云像棉花糖，想咬一口。','页面滚到底我就坐在页脚等你。','暗黑版的我其实也怕黑，嘘。',
+ '你笑起来的时候，我飘得都轻一点。','今天适合听一首老歌，慢慢晃。','我把好运分你一点，明天用。'
+];
+let i=Math.floor(Math.random()*pool.length);
+const btn=document.getElementById('pet-chat');
+btn.addEventListener('click',e=>{
+ e.stopImmediatePropagation();e.preventDefault();
+ const t=pool[i%pool.length];i++;
+ document.getElementById('pet-msg').textContent='👻 '+t;
+ if(window.__ghostSounds)window.__ghostSounds.chat();
+},true);
+})();
+</script>
 </body>
 </html>
