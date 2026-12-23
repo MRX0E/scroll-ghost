@@ -1011,5 +1011,13 @@ if(btn)btn.addEventListener('click',()=>{
 });
 })();
 </script>
+<script id="cute-topics">
+(function(){
+const extra=["今天也要开心哦，我陪你。", "飘累了，想在你肩膀上歇一会儿。", "你看，我的腮红是不是又粉了一点？", "晚上好呀，月亮出来我就精神了。", "下雨天适合躲在页面角落发呆。", "我数了数，今天你戳了我好多次，嘿嘿。", "星星饼干是我的最爱，没有之一。", "洗完澡香香的，你闻闻。", "我没有腿，但我飘得比谁都稳。", "冬天想围一条小围巾，红色的那种。", "夏天想吃冰镇西瓜味的云。", "你工作的时候我就在旁边安静飘着。", "别熬太晚哦，我会心疼的。", "今天的云像棉花糖，想咬一口。", "我偷偷练了新表情，你看，>_< 怎么样？", "主人说小而精，我就是小而精的代表。", "页面滚到底我就坐在页脚等你。", "暗黑版的我其实也怕黑，嘘。", "天使版的翅膀是羽毛的，摸起来软软的。", "好感满了的话，我就只认你一个人啦。", "饿的时候看什么都像糖果。", "你笑起来的时候，我飘得都轻一点。", "今天适合听一首老歌，慢慢晃。", "我把好运分你一点，明天用。"];
+let i=Math.floor(Math.random()*extra.length);
+const btn=document.getElementById("pet-chat");
+if(btn)btn.addEventListener("click",()=>{if(Math.random()<0.5){const t=extra[i%extra.length];i++;setTimeout(()=>{document.getElementById("pet-msg").textContent="👻 "+t;},80);}});
+})();
+</script>
 </body>
 </html>
