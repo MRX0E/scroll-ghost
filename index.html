@@ -856,7 +856,7 @@
 <div id="pet-msg">👻 小幽灵养成</div>
 <div>饱食 <span id="pet-sat-num"></span></div><div class="bar"><div class="fill" id="pet-sat"></div></div>
 <div>好感 <span id="pet-love"></span></div>
-<button data-food="candy">🍬 糖果</button><button data-food="cookie">⭐ 星星饼干</button><button data-food="milk">🥛 月亮牛奶</button>
+<button data-food="candy">🍬 糖果</button><button data-food="cookie">⭐ 星星饼干</button><button data-food="milk">🥛 月亮牛奶</button><button id="pet-bath">🫧 洗澡</button><button id="pet-chat">💬 聊天</button>
 <div style="opacity:.7;margin-top:4px">点小幽灵可以摸摸它</div>
 </div>
 <script>
@@ -919,6 +919,29 @@ document.querySelectorAll('.ghost').forEach(g=>{
  g.addEventListener('pointerup',end);
  g.addEventListener('pointercancel',end);
 });
+})();
+</script>
+<script>
+(function(){
+const KEY='scroll-ghost-pet-v1';
+function load(){return JSON.parse(localStorage.getItem(KEY)||'{"sat":80,"love":0,"last":Date.now()}');}
+function save(p){p.last=Date.now();localStorage.setItem(KEY,JSON.stringify(p));location.reload();}
+function msg(t){document.getElementById('pet-msg').textContent='👻 '+t;}
+const lines={
+ hungry:['肚子咕咕叫了……','想吃星星饼干','喂我一口嘛，就一口'],
+ low:['你好呀，我是小幽灵','飘着真舒服','今天也要陪你逛页面'],
+ mid:['嘿嘿，你又来看我了','跟你在一起很安心','要不要摸摸我？'],
+ high:['最喜欢你了！','你不在的时候我有乖乖等你','我们已经是很好的朋友啦'],
+ max:['心意相通就是这种感觉吧','不管飘到哪，我都陪着你','你是我最重要的人']
+};
+document.getElementById('pet-bath').onclick=e=>{
+ const p=load();p.love+=2;msg('🫧 洗香香啦，泡泡好舒服～');save(p);
+};
+document.getElementById('pet-chat').onclick=()=>{
+ const p=load();
+ let pool=p.sat<25?lines.hungry:p.love>=150?lines.max:p.love>=80?lines.high:p.love>=15?lines.mid:lines.low;
+ msg(pool[Math.floor(Math.random()*pool.length)]);
+};
 })();
 </script>
 </body>
