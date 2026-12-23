@@ -1064,17 +1064,18 @@ document.querySelectorAll('#pet-panel [data-food]').forEach(b=>b.addEventListene
 (function(){
 let ctx=null;
 function ac(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx;}
-function tone(f0,f1,dur,type='sine',vol=.18,delay=0){
- const c=ac(),t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();
+function tone(f0,f1,dur,type='sine',vol=.35,delay=0){
+ const c=ac();if(c.state==='suspended'){c.resume().then(()=>tone(f0,f1,dur,type,vol,delay));return;}
+ const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();
  o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),t+dur);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+dur);
  o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.05);
 }
 const S={
- pop(){tone(520,980,.16,'sine',.2);tone(1040,1560,.12,'triangle',.08,.03);},
+ pop(){tone(520,980,.16,'sine',.4);tone(1040,1560,.12,'triangle',.08,.03);},
  munch(){[0,.13,.26].forEach((d,i)=>tone(300-i*40,140,.1,'triangle',.22,d));tone(880,1320,.14,'sine',.1,.42);},
  bubble(){tone(700+Math.random()*500,1200+Math.random()*600,.09,'sine',.07);},
- chat(){tone(660,880,.1,'triangle',.12);tone(880,1174,.12,'triangle',.12,.1);},
+ chat(){tone(660,880,.12,'triangle',.3);tone(880,1174,.14,'triangle',.3,.11);},
  pickup(){tone(440,660,.1,'sine',.12);}
 };
 window.__ghostSounds=S;
