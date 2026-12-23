@@ -944,5 +944,48 @@ document.getElementById('pet-chat').onclick=()=>{
 };
 })();
 </script>
+<style>
+#pet-panel{transition:left .25s,top .25s}
+#pet-bubble{position:fixed;z-index:99;background:#fff;color:#2a2145;border:2px solid #8b6ff0;border-radius:14px;padding:7px 11px;font-weight:700;font-size:14px;pointer-events:none;opacity:0;transition:opacity .25s;max-width:220px}
+.fly-food{position:fixed;z-index:100;font-size:30px;pointer-events:none;transition:all .65s cubic-bezier(.34,1.56,.64,1)}
+.bath-bubble{position:fixed;z-index:100;pointer-events:none;font-size:24px;animation:heartUp 1.2s ease-out forwards}
+</style>
+<div id="pet-bubble"></div>
+<script id="pet-feedback">
+(function(){
+const panel=document.getElementById('pet-panel');
+const bubble=document.getElementById('pet-bubble');
+function ghostEl(){return document.querySelector('.ghost');}
+function place(){
+ const g=ghostEl();if(!g)return;
+ const r=g.getBoundingClientRect();
+ panel.style.left=Math.max(8,Math.min(innerWidth-panel.offsetWidth-8,r.left+r.width/2-panel.offsetWidth/2))+'px';
+ panel.style.top=Math.max(8,Math.min(innerHeight-panel.offsetHeight-8,r.bottom+10))+'px';
+ panel.style.bottom='auto';
+ bubble.style.left=Math.max(8,Math.min(innerWidth-230,r.left+r.width/2-60))+'px';
+ bubble.style.top=Math.max(8,r.top-52)+'px';
+}
+setInterval(place,300);addEventListener('scroll',place,{passive:true});addEventListener('resize',place);place();
+let bubbleTimer;
+function say(t){bubble.textContent=t;bubble.style.opacity=1;clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>bubble.style.opacity=0,2600);}
+const origMsg=document.getElementById('pet-msg');
+new MutationObserver(()=>{const t=origMsg.textContent.replace(/^👻\s*/,'');if(t)say(t);}).observe(origMsg,{childList:true,characterData:true,subtree:true});
+function fly(emoji,fromEl){
+ const g=ghostEl(),r=g.getBoundingClientRect(),fr=fromEl.getBoundingClientRect();
+ const f=document.createElement('div');f.className='fly-food';f.textContent=emoji;
+ f.style.left=fr.left+'px';f.style.top=fr.top+'px';document.body.appendChild(f);
+ requestAnimationFrame(()=>{f.style.left=(r.left+r.width/2-15)+'px';f.style.top=(r.top+r.height/2-15)+'px';f.style.transform='scale(.4) rotate(20deg)';f.style.opacity=.2;});
+ setTimeout(()=>{f.remove();g.classList.remove('boing');void g.offsetWidth;g.classList.add('boing');},680);
+}
+const foodEmoji={candy:'🍬',cookie:'⭐',milk:'🥛'};
+document.querySelectorAll('#pet-panel [data-food]').forEach(b=>b.addEventListener('click',()=>fly(foodEmoji[b.dataset.food],b)));
+const bath=document.getElementById('pet-bath');
+if(bath)bath.addEventListener('click',()=>{
+ const g=ghostEl(),r=g.getBoundingClientRect();
+ for(let i=0;i<10;i++){const b=document.createElement('div');b.className='bath-bubble';b.textContent='🫧';b.style.left=(r.left+Math.random()*r.width)+'px';b.style.top=(r.top+Math.random()*r.height)+'px';document.body.appendChild(b);setTimeout(()=>b.remove(),1250);}
+ g.classList.remove('boing');void g.offsetWidth;g.classList.add('boing');
+});
+})();
+</script>
 </body>
 </html>
