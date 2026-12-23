@@ -646,7 +646,7 @@
     cur.rot += (tgt.rot - cur.rot) * k;
     cur.scale += (tgt.scale - cur.scale) * k;
     var tilt = clamp(velocity * .55, -13, 13);
-    ghost.style.transform =
+    if (!ghost.dataset.free) ghost.style.transform =
       "translate(" + (cur.x) + "px," + (cur.y) + "px) translate(-50%,-50%)" +
       " rotate(" + (cur.rot + tilt) + "deg) scale(" + cur.scale + ")";
     document.body.classList.toggle("ghost-front", !!tgt.front);
@@ -912,7 +912,7 @@ document.querySelectorAll('.ghost').forEach(g=>{
      g.style.left=Math.max(0,Math.min(innerWidth-g.offsetWidth,x))+'px';
      g.style.top=Math.max(0,Math.min(innerHeight-g.offsetHeight,y))+'px';
      g.style.right='auto';g.style.bottom='auto';
-     g.style.transform='none';
+     g.dataset.free='1';g.style.transform='translate(0,0)';
    }
  });
  const end=e=>{drag=null;g.classList.remove('dragging');if(moved){const stop=ev=>{ev.stopPropagation();ev.preventDefault();};g.addEventListener('click',stop,{capture:true,once:true});}};
