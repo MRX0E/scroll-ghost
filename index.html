@@ -843,5 +843,53 @@
   requestAnimationFrame(frame);
 })();
 </script>
+<style>
+#pet-panel{position:fixed;left:14px;bottom:14px;z-index:96;background:var(--card,#fff);color:var(--ink,#2a2145);border:1px solid var(--card-border,#ddd);border-radius:16px;padding:10px 12px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-width:230px}
+#pet-panel .bar{height:8px;background:rgba(127,127,127,.25);border-radius:99px;overflow:hidden;margin:4px 0 8px}
+#pet-panel .fill{height:100%;background:linear-gradient(90deg,#ff8fab,#ffb703);transition:width .4s}
+#pet-panel button{border:0;border-radius:99px;padding:5px 9px;margin:2px;cursor:pointer;background:var(--chip,#eee);color:inherit;font-weight:700}
+#pet-msg{min-height:18px;font-weight:700}
+.heart-pop{position:fixed;z-index:97;pointer-events:none;font-size:22px;animation:heartUp 1.1s ease-out forwards}
+@keyframes heartUp{to{transform:translateY(-70px) scale(1.4);opacity:0}}
+</style>
+<div id="pet-panel">
+<div id="pet-msg">👻 小幽灵养成</div>
+<div>饱食 <span id="pet-sat-num"></span></div><div class="bar"><div class="fill" id="pet-sat"></div></div>
+<div>好感 <span id="pet-love"></span></div>
+<button data-food="candy">🍬 糖果</button><button data-food="cookie">⭐ 星星饼干</button><button data-food="milk">🥛 月亮牛奶</button>
+<div style="opacity:.7;margin-top:4px">点小幽灵可以摸摸它</div>
+</div>
+<script>
+(function(){
+const KEY='scroll-ghost-pet-v1';
+let pet=JSON.parse(localStorage.getItem(KEY)||'null')||{sat:80,love:0,last:Date.now()};
+const now=Date.now();
+pet.sat=Math.max(0,pet.sat-(now-pet.last)/3600000*(100/6));
+pet.last=now;
+const levels=[[0,'初识'],[15,'熟悉'],[40,'亲近'],[80,'黏人'],[150,'心意相通']];
+const foods={candy:[18,2,'甜甜的！'],cookie:[28,3,'星星饼干好吃！'],milk:[12,2,'暖暖的月亮牛奶～']};
+function save(){pet.last=Date.now();localStorage.setItem(KEY,JSON.stringify(pet));render();}
+function level(){let l=levels[0];for(const x of levels)if(pet.love>=x[0])l=x;return l;}
+function render(){
+ document.getElementById('pet-sat').style.width=pet.sat+'%';
+ document.getElementById('pet-sat-num').textContent=Math.round(pet.sat)+'%';
+ document.getElementById('pet-love').textContent=pet.love+' · '+level()[1];
+ if(pet.sat<25)msg('肚子饿了……喂我一点嘛');
+}
+function msg(t){document.getElementById('pet-msg').textContent='👻 '+t;}
+function hearts(x,y){for(let i=0;i<5;i++){const h=document.createElement('div');h.className='heart-pop';h.textContent='💗';h.style.left=(x-10+Math.random()*40-20)+'px';h.style.top=(y-10)+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),1150);}}
+document.querySelectorAll('#pet-panel button').forEach(b=>b.onclick=e=>{
+ const f=foods[b.dataset.food];
+ if(pet.sat>=95){msg('吃不下了，肚子圆圆的');return;}
+ pet.sat=Math.min(100,pet.sat+f[0]);pet.love+=f[1];msg(f[2]);hearts(e.clientX,e.clientY);save();
+});
+let lastPet=0;
+document.querySelectorAll('.ghost').forEach(g=>g.addEventListener('click',e=>{
+ if(Date.now()-lastPet<10000){msg('嘿嘿，再摸要害羞了');return;}
+ lastPet=Date.now();pet.love+=1;msg('摸摸收到，好感+1');hearts(e.clientX,e.clientY);save();
+}));
+render();save();
+})();
+</script>
 </body>
 </html>
