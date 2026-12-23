@@ -1113,5 +1113,18 @@ g.addEventListener('pointerdown',()=>clearTimeout(timer));
 document.getElementById('pet-panel').addEventListener('pointerdown',schedule);
 })();
 </script>
+<style>#pet-panel.collapsed>*:not(:first-child){display:none}#pet-panel.collapsed{opacity:.85;cursor:pointer;padding:6px 12px}</style>
+<script id="panel-collapse">
+(function(){
+const panel=document.getElementById('pet-panel');
+let timer;
+function expand(){panel.classList.remove('collapsed');arm();}
+function arm(){clearTimeout(timer);timer=setTimeout(()=>panel.classList.add('collapsed'),6000);}
+panel.addEventListener('pointerenter',expand);
+panel.addEventListener('pointerdown',expand);
+panel.addEventListener('click',expand);
+arm();
+})();
+</script>
 </body>
 </html>
