@@ -1094,5 +1094,24 @@ addEventListener('pointermove',e=>{
 });
 })();
 </script>
+<script id="ghost-return">
+(function(){
+const g=document.querySelector('.ghost');
+const layer=document.querySelector('.ghost-layer');
+let timer=null;
+function schedule(){
+ clearTimeout(timer);
+ timer=setTimeout(()=>{
+   if(!g.dataset.free)return;
+   delete g.dataset.free;
+   layer.appendChild(g);
+   g.style.position='';g.style.left='';g.style.top='';g.style.right='';g.style.bottom='';g.style.zIndex='';
+ },4000);
+}
+g.addEventListener('pointerup',schedule);
+g.addEventListener('pointerdown',()=>clearTimeout(timer));
+document.getElementById('pet-panel').addEventListener('pointerdown',schedule);
+})();
+</script>
 </body>
 </html>
