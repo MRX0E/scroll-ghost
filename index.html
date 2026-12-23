@@ -1126,5 +1126,17 @@ panel.addEventListener('click',expand);
 arm();
 })();
 </script>
+<style>@media(max-width:640px){#pet-panel{max-width:78vw;font-size:13px}#pet-panel button{padding:8px 10px}.held-item{font-size:44px}}</style>
+<script id="held-guard">
+(function(){
+const g=document.querySelector('.ghost');
+g.addEventListener('pointerdown',e=>{
+ if(document.querySelector('.held-item')){e.stopImmediatePropagation();e.preventDefault();}
+},true);
+addEventListener('touchmove',e=>{
+ if(document.querySelector('.held-item'))e.preventDefault();
+},{passive:false});
+})();
+</script>
 </body>
 </html>
