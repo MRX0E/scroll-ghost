@@ -891,5 +891,35 @@ document.querySelectorAll('.ghost').forEach(g=>g.addEventListener('click',e=>{
 render();save();
 })();
 </script>
+<style>.ghost{cursor:grab;touch-action:none}.ghost.dragging{cursor:grabbing;z-index:98!important}</style>
+<script>
+(function(){
+document.querySelectorAll('.ghost').forEach(g=>{
+ let drag=null,moved=false;
+ g.addEventListener('pointerdown',e=>{
+   const r=g.getBoundingClientRect();
+   drag={dx:e.clientX-r.left,dy:e.clientY-r.top};
+   moved=false;
+   g.setPointerCapture(e.pointerId);
+ });
+ g.addEventListener('pointermove',e=>{
+   if(!drag)return;
+   const x=e.clientX-drag.dx,y=e.clientY-drag.dy;
+   if(Math.abs(x-g.getBoundingClientRect().left)+Math.abs(y-g.getBoundingClientRect().top)>4)moved=true;
+   if(moved){
+     g.classList.add('dragging');
+     g.style.position='fixed';
+     g.style.left=Math.max(0,Math.min(innerWidth-g.offsetWidth,x))+'px';
+     g.style.top=Math.max(0,Math.min(innerHeight-g.offsetHeight,y))+'px';
+     g.style.right='auto';g.style.bottom='auto';
+     g.style.transform='none';
+   }
+ });
+ const end=e=>{drag=null;g.classList.remove('dragging');if(moved){const stop=ev=>{ev.stopPropagation();ev.preventDefault();};g.addEventListener('click',stop,{capture:true,once:true});}};
+ g.addEventListener('pointerup',end);
+ g.addEventListener('pointercancel',end);
+});
+})();
+</script>
 </body>
 </html>
